@@ -1,0 +1,9 @@
+pyyaml>=6.0
+requests>=2.31
+yt-dlp>=2024.1.1
+edge-tts>=6.1.0
+# 可选：本地语音转写（config 中 whisper.enabled=true 时才用）
+# faster-whisper>=1.0.0
+# 可选：找不到系统 ffmpeg 时的降级二进制（仅含 ffmpeg，不含 ffprobe）
+imageio-ffmpeg>=0.4.9
+pytest>=7.0

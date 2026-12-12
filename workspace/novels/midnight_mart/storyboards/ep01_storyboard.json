@@ -1,0 +1,78 @@
+{
+  "ep": 1,
+  "title_zh": "便利店守则：午夜三点的重定向",
+  "title_en": "Convenience Store Rules: 3 AM Redirection",
+  "desc_zh": "程序员林默在老街便利店值夜班，遭遇凌晨三点的诡异自动门与致命监控规则。",
+  "desc_en": "Programmer Lin Mo works the night shift at an old street convenience store, facing bizarre automatic doors and deadly surveillance rules at 3 AM.",
+  "tags_zh": [
+    "规则怪谈",
+    "悬疑短剧",
+    "第一人称POV",
+    "程序员",
+    "无限流"
+  ],
+  "tags_en": [
+    "Rules Horror",
+    "Suspense",
+    "First Person POV",
+    "Programmer",
+    "Thriller"
+  ],
+  "shots": [
+    {
+      "shot_index": 1,
+      "beat": "微波炉散发过期便当的异味，墙上挂钟卡死在2:59:50，空气压抑。",
+      "scene_zh": "第一人称视角看着微波炉里冒泡的劣质便当，镜头下移扫过卡死在2:59:50的机械挂钟。",
+      "veo_prompt": "cinematic 35mm dark atmospheric horror film, first-person POV camera, cold flickering fluorescent light and deep shadows, realistic film grain, 9:16 vertical, 8 seconds, subtle ambient eerie sound design, no close-up human faces. A close-up of a microwave with bubbling expired bento inside, camera pans down slowly to an old wall clock stuck at 2:59:50, heavy shadows stretching, dim green digital numbers. Audio: faint mechanical hum and microwave buzzing, sudden stop.",
+      "narration_zh": "微波炉里转着第三盒过期便当，挂钟的齿轮卡死在两点五十九分。空气里全是劣质香精的酸味。",
+      "narration_en": "The third expired bento spins in the microwave. The clock is frozen at 2:59. The air smells like cheap artificial spice.",
+      "filename": "ep01_shot_1.mp4"
+    },
+    {
+      "shot_index": 2,
+      "beat": "自动门骤然开启，门外空无一人，只有阴冷的夜风吹入。",
+      "scene_zh": "POV镜头正对着滑开的自动门，门外是昏黄路灯下的空旷雨后青石板街，雾气弥漫。",
+      "veo_prompt": "cinematic 35mm dark atmospheric horror film, first-person POV camera, cold flickering fluorescent light and deep shadows, realistic film grain, 9:16 vertical, 8 seconds, subtle ambient eerie sound design, no close-up human faces. Automatic sliding doors open abruptly with a chime, revealing an empty wet stone street under flickering yellow streetlights, thick cold fog rolling inside. Audio: sharp sensor ding-dong chime, heavy wind blowing through door frame.",
+      "narration_zh": "叮咚一声脆响，自动门向两侧滑开。外面只有昏黄路灯和空无一人的雨夜街道。",
+      "narration_en": "A sharp chime echoes as the automatic doors slide open. Outside, only yellow streetlights and an empty rainy street.",
+      "filename": "ep01_shot_2.mp4"
+    },
+    {
+      "shot_index": 3,
+      "beat": "遵守规则一，双手按住收银台背对门口念出欢迎光临，余光扫到发光的CRT监视器。",
+      "scene_zh": "POV镜头下移，双手死死按在冰凉的收银台塑料台面上，视线边缘是泛着幽蓝雪花的CRT老式监控屏。",
+      "veo_prompt": "cinematic 35mm dark atmospheric horror film, first-person POV camera, cold flickering fluorescent light and deep shadows, realistic film grain, 9:16 vertical, 8 seconds, subtle ambient eerie sound design, no close-up human faces. First-person hands pressing firmly onto a dark plastic cashier counter, blurred glowing blue CRT monitor in the upper peripheral vision with static snow, tense breathing. Audio: low robotic voice saying 'Welcome', static white noise.",
+      "narration_zh": "我双手按住台面，声音平静地念出欢迎光临。余光里，老旧的监控屏正泛着诡异的蓝光。",
+      "narration_en": "I press my hands against the counter, stating 'Welcome' in a flat tone. In my peripheral vision, the old monitor glows blue.",
+      "filename": "ep01_shot_3.mp4"
+    },
+    {
+      "shot_index": 4,
+      "beat": "温度骤降，柜台结霜，通过不锈钢镜面反射看到监控下方的异常。",
+      "scene_zh": "POV镜头死盯着收银机键盘，通过下方不锈钢挡板的镜面反射，看到柜台底下伸出一只灰白的人手。",
+      "veo_prompt": "cinematic 35mm dark atmospheric horror film, first-person POV camera, cold flickering fluorescent light and deep shadows, realistic film grain, 9:16 vertical, 8 seconds, subtle ambient eerie sound design, no close-up human faces. Extreme close-up of greasy keyboard '0' key, white frost spreading across plastic surfaces, reflection on a stainless steel panel below showing a pale, long-nailed hand creeping out from beneath the counter base. Audio: sharp scratching sound like metal on circuit boards, frosting air hiss.",
+      "narration_zh": "空气开始结霜。我没有抬头，却从不锈钢挡板的反射里，看到一只惨白的手正从柜台底下爬出。",
+      "narration_en": "Frost spreads. I don't look up, but in the steel reflection, a pale hand crawls out from beneath the counter.",
+      "filename": "ep01_shot_4.mp4"
+    },
+    {
+      "shot_index": 5,
+      "beat": "面对危机，果断将矿泉水泼向收银机制造短路死锁。",
+      "scene_zh": "POV镜头剧烈晃动，一只手抓起矿泉水瓶，猛地将水泼向冒烟的收银机主板，火花四溅。",
+      "veo_prompt": "cinematic 35mm dark atmospheric horror film, first-person POV camera, cold flickering fluorescent light and deep shadows, realistic film grain, 9:16 vertical, 8 seconds, subtle ambient eerie sound design, no close-up human faces. Fast erratic camera movement, a hand unscrewing a water bottle and splashing water directly onto exposed cash register circuits, violent electric sparks and blackout. Audio: loud electrical sizzling, violent buzzing, system crash beep.",
+      "narration_zh": "既然规则是陷阱，那就只能制造死锁。我抓起矿泉水，直接泼向收银机的主板！",
+      "narration_en": "Since the rule is a trap, I must force a system deadlock. I grab the water bottle and splash it onto the cash register circuit board!",
+      "filename": "ep01_shot_5.mp4"
+    },
+    {
+      "shot_index": 6,
+      "beat": "收银机黑屏，木质桌面渗出鲜血，浮现出第六条新规则。",
+      "scene_zh": "POV镜头对准焦黑的收银台木纹，暗红色的鲜血自木缝中渗出，勾勒出行云流水般的血字新规则。",
+      "veo_prompt": "cinematic 35mm dark atmospheric horror film, first-person POV camera, cold flickering fluorescent light and deep shadows, realistic film grain, 9:16 vertical, 8 seconds, subtle ambient eerie sound design, no close-up human faces. Close-up on ruined dark wood cash counter, thick crimson ink or blood bleeding through the grain, forming new handwriting lines automatically. Audio: dripping liquid, low eerie digital synthesizer drone fading out.",
+      "narration_zh": "火花熄灭的瞬间，收银台的木纹里渗出鲜红的墨水。一行新的字迹，正在疯狂生长。",
+      "narration_en": "As sparks die, crimson ink bleeds through the wood grain of the counter. A new line of text is growing wildly.",
+      "filename": "ep01_shot_6.mp4"
+    }
+  ],
+  "series_id": "midnight_mart"
+}

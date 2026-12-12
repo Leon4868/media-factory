@@ -1,0 +1,1095 @@
+# trackA 爆款细分方向库
+# 说明：
+#  - 文档字段（hook_formulas / visual_elements / camera_language / prompt_template / consistency_tips /
+#    title_templates / risks）供人阅读与二创；
+#  - 引擎字段（lexicon / prefix / cameras / beats / sfx / title_templates / desc_templates）供
+#    `python -m trackA gen` 本地模板组合使用。
+#  - 模板语法：{槽位} 取当前语言的值（en/zh）；{槽位.键} 取词条里的附加字段（如 {subject.ref}、{subject.name}）。
+#  - 英文标题模板用 {subject.name} / {setting.name}，中文标题模板用 {subject} / {setting}（取 zh）。
+#  - 镜头分工（role）：hook(开场钩子) -> build(铺垫) -> escalate(升级) -> twist(反转) -> payoff(收尾/可循环)。
+#    3 镜头 = hook,twist,payoff；4 镜头 = hook,build,twist,payoff；5 镜头 = 全部。
+#  - 提示词均为英文、单段 8 秒内、竖屏 9:16、含镜头/光线/材质/原生音效描述（Veo 3.x 支持原生音频）。
+
+defaults:
+  aspect: "9:16"
+  duration_sec: 8
+  # 追加在每条镜头 prompt 末尾，抑制画面字幕/水印等 Veo 常见"自带文字"问题
+  suffix: "Vertical 9:16 framing, 8 seconds, one continuous shot, no on-screen text, no subtitles, no logos, no watermark."
+  generic_tags_en: ["AI", "AIvideo", "Veo", "Shorts"]
+  generic_tags_zh: ["AI视频", "AI生成", "脑洞"]
+  desc_en_suffix: "Made with AI (Google Veo)."
+  desc_zh_suffix: "AI 生成内容（Veo）。"
+
+niches:
+
+# ---------------------------------------------------------------------------
+- id: micro_asmr
+  name_zh: 微观世界解压
+  name_en: Micro World ASMR
+  keywords: [macro, crystal, bubble, dew, moss, geode, ice, honey, satisfying, asmr, 微观, 解压, 水晶, 露珠, 苔藓]
+  hook_formulas:
+    - "第 0.5 秒出现“不可能的丰富细节”：一滴水落下，整个微观世界被激活（先给感官爆点，再给解释）"
+    - "“这是真的吗？”式材质反差：看起来像宝石/金属，却像液体一样流动"
+    - "无限循环：最后一帧与第一帧相接，观众会不自觉重复播放，拉高完播率"
+    - "视觉过载 + 声音触发（ASMR）：水滴、晶体碰撞、冰裂声，建议戴耳机观看的暗示"
+  visual_elements:
+    - 极致微距，景深极浅，焦外光斑
+    - 发光/半透明材质（晶体、露珠、蜂蜜、菌丝、气泡油膜）
+    - 缓慢、有节奏的生长/流动/绽放
+    - 深色背景 + 边缘轮廓光，让主体“发光”
+    - 水滴/涟漪作为节拍器
+  camera_language:
+    - "extreme macro push-in（从模糊推到锐利，营造“对焦即揭示”）"
+    - "slow orbit around subject（缓慢环绕，凸显立体与折射）"
+    - "rack focus（前景露珠 -> 背景主体）"
+    - "overhead top-down locked-off（俯拍定机位，适合循环）"
+  prompt_template: >-
+    Extreme macro shot, slow push-in, 100mm macro lens, shallow depth of field. <SUBJECT: translucent/glowing
+    material> <PROCESS: blooms / ripples / grows> on <SURFACE>. Soft rim light with warm backlight, visible
+    refraction and tiny caustics. Audio: close-mic'd crystalline chimes and a single water drip, subtle
+    ambient hush. Vertical 9:16, 8 seconds, one continuous shot, no text, no watermark.
+  consistency_tips:
+    - "每个 idea 的所有镜头开头复制完全相同的主体描述前缀（材质 + 颜色 + 尺寸 + 背景），只改镜头与动作。"
+    - "用 Flow 的 Frames to Video / 首尾帧（界面名称以你当前版本为准）把上一镜头末帧当作下一镜头首帧，微距纹理更连贯。"
+    - "微观题材对角色一致性要求低，更要保证“光线方向与色温”一致：每镜头都写同一个 Lighting 句子。"
+  title_templates:
+    en:
+      - "Watch This {subject.name} Come Alive (Wait For It)"
+      - "This {subject.name} Is Weirdly Satisfying"
+      - "The Tiny World Inside a {subject.name}"
+      - "POV: You Zoom Into a {subject.name}"
+      - "I Can't Stop Watching This {subject.name}"
+    zh:
+      - "这个{subject}太解压了，看完整条别眨眼"
+      - "放大一万倍，{subject}的细节让人上头"
+      - "{subject}：我愿称之为本周最治愈画面"
+      - "戴上耳机看：{subject}，声音太爽了"
+  desc_templates:
+    en:
+      - "An extreme close-up of {subject.name}. Headphones on for the full ASMR effect."
+    zh:
+      - "{subject}的极致微距，戴耳机体验更佳。"
+  risks:
+    - "极低版权风险（无角色/IP）；注意不要在 prompt 里出现品牌/商标（如具体手机/饮料品牌）。"
+    - "高度同质化：YouTube 的“批量/重复内容（inauthentic content）”判定会对完全模板化的频道不利，务必在主体、色调、节奏上做差异并加入人工剪辑与原创配乐。"
+    - "平台 AI 披露：YouTube Studio 勾选“改动/合成内容”；抖音/小红书/B 站需使用“AI 生成”标识。"
+  bgm:
+    - "soft ambient pads with glassy bell tones, 60-70 BPM"
+    - "minimal lo-fi piano with ASMR water drops"
+    - "ethereal drone with slow heartbeat pulse"
+  tags_en: ["ASMR", "satisfying", "macro", "oddlysatisfying", "relaxing"]
+  tags_zh: ["解压", "微距", "治愈", "ASMR", "沉浸式"]
+  lexicon:
+    subject:
+      - {name: "Moss Forest Dome", zh: "玻璃罩里的苔藓森林", ref: "the moss forest", en: "a lush miniature moss forest growing inside a clear glass dome, tiny ferns, dewdrops and faintly glowing mushrooms"}
+      - {name: "Amethyst Geode", zh: "紫水晶晶洞", ref: "the geode", en: "a split amethyst geode with razor-sharp violet crystals that glow softly from within"}
+      - {name: "Frost Window", zh: "结霜的玻璃窗", ref: "the frost", en: "feathery frost crystals spreading across a cold glass pane in fractal patterns"}
+      - {name: "Liquid Gold Pool", zh: "液态黄金", ref: "the liquid gold", en: "a mirror-smooth pool of molten liquid gold with a thick, glossy surface"}
+      - {name: "Galaxy Bubble", zh: "星云泡泡", ref: "the bubble", en: "a giant soap bubble with swirling iridescent oil-slick colors and a tiny galaxy drifting inside"}
+      - {name: "Honeycomb", zh: "蜂巢", ref: "the honeycomb", en: "a hexagonal honeycomb whose cells slowly fill with glowing amber honey"}
+      - {name: "Mycelium Network", zh: "发光菌丝网络", ref: "the mycelium", en: "a glowing blue mycelium network spreading like neurons across dark damp soil"}
+      - {name: "Dewdrop Galaxy", zh: "露珠里的银河", ref: "the dewdrop", en: "a single dewdrop on a blade of grass containing a tiny swirling galaxy"}
+    setting:
+      - {name: "Black Obsidian", zh: "黑曜石台面", detail: "reflections ripple across the glossy black stone", en: "on a polished black obsidian slab"}
+      - {name: "Misty Slate", zh: "晨雾中的石板", detail: "morning mist curls around the wet slate", en: "on a wet slate stone in morning mist"}
+      - {name: "Mirror Studio", zh: "镜面摄影棚", detail: "the black acrylic floor mirrors every glint", en: "in a dark studio on a reflective black acrylic floor"}
+      - {name: "Turntable", zh: "玻璃转盘", detail: "the glass turntable rotates slowly", en: "on a slowly rotating glass turntable"}
+      - {name: "Zero Gravity", zh: "失重空间", detail: "tiny droplets float weightlessly around", en: "floating in zero gravity inside a dark chamber"}
+      - {name: "Hollow Log", zh: "空心树桩", detail: "warm light spills through cracks in the old wood", en: "inside a hollowed-out old log"}
+    process:
+      - "slowly blooms outward in branching fractal patterns"
+      - "ripples and reforms in perfectly rhythmic waves"
+      - "unfolds layer by layer like a time-lapse"
+      - "pulses with soft glowing light in a slow breathing rhythm"
+    light:
+      - "soft cyan rim light with a warm amber backlight"
+      - "cool moonlight from above with a gentle magenta fill"
+      - "golden hour backlight with tiny prismatic flares"
+    style:
+      - "photoreal 4K, extreme macro photography, 100mm macro lens, shallow depth of field"
+      - "ultra-detailed cinematic macro, subtle film grain, rich color contrast"
+  unique_on: [subject, setting]
+  prefix: "{subject}, {setting}, {style}"
+  cameras:
+    hook: ["Extreme macro push-in from blurry to razor sharp", "Fast macro slide revealing the subject"]
+    build: ["Slow orbit around the subject", "Gentle lateral dolly at macro scale"]
+    escalate: ["Slow macro push-in as details multiply", "Rack focus from a foreground droplet to the subject"]
+    twist: ["Sudden pull-back from macro to a wider reveal", "Locked-off overhead top-down shot"]
+    payoff: ["Slow pull-back that settles on a perfect symmetrical composition", "Static locked-off macro, loop-friendly"]
+  beats:
+    hook:
+      - "A single water droplet falls into frame in slow motion and lands on {subject.ref}, sending a ripple across it; {setting.detail}"
+      - "{subject.ref} suddenly {process}, catching the light as the whole frame shimmers"
+    build:
+      - "{subject.ref} {process}, revealing finer and finer details"
+      - "Tiny particles drift past the lens while {subject.ref} calmly {process}"
+    escalate:
+      - "The motion accelerates, thousands of tiny structures appear and glow brighter as {subject.ref} keeps unfolding"
+      - "A second wave moves through {subject.ref}, doubling its patterns and refractions"
+    twist:
+      - "The surface of {subject.ref} suddenly parts to reveal a hidden luminous world beneath it"
+      - "All motion freezes for a beat, then {subject.ref} implodes softly into a perfect glowing sphere"
+    payoff:
+      - "Everything settles into a calm, perfectly symmetrical pose that mirrors the opening frame, ready to loop"
+      - "{subject.ref} gently settles and glows one last time before the light fades to black"
+  sfx:
+    - "close-mic'd crystalline chimes and a single water drip, subtle ambient hush"
+    - "soft glassy tinkling, faint low hum, gentle liquid movement"
+    - "delicate ASMR crackles, airy shimmer, slow heartbeat-like pulse"
+
+# ---------------------------------------------------------------------------
+- id: animal_workers
+  name_zh: 动物拟人打工/做饭
+  name_en: Animals at Work / Cooking
+  keywords: [capybara, raccoon, corgi, penguin, hamster, chef, barista, cook, 打工, 拟人, 卡皮巴拉, 做饭, 柴犬, 熊猫]
+  hook_formulas:
+    - "反差职业：最慵懒的动物 x 最高压的职业（树懒前台、卡皮巴拉米其林主厨）"
+    - "“Pov: 凌晨三点的XX”场景情绪 + 动物的专注小表情，引发共情与评论“我也想被这样治愈”"
+    - "第 1 秒就出现成品/惊艳动作（抛饼、拉面甩面），后面再回放过程"
+    - "每集固定角色 + 固定店铺，做成“连续剧式”系列，拉订阅"
+  visual_elements:
+    - 毛发细节 + 小围裙/小帽子等道具（强识别度）
+    - 暖色店铺灯光、蒸汽、油锅/咖啡机的雾气
+    - 前景虚化的食物特写，后景是忙碌小店
+    - 动物的“认真脸”与“成品得意脸”切换
+  camera_language:
+    - "shallow-DOF medium shot at animal eye level（动物平视）"
+    - "macro insert on paws and food（爪子+食物特写）"
+    - "slow dolly-in on the finished dish（成品推近）"
+    - "over-the-counter low angle（柜台后低机位，营造“小店”感）"
+  prompt_template: >-
+    Medium shot at eye level, shallow depth of field. <ANIMAL with distinct outfit and fur color> working as
+    <JOB> in <SMALL SHOP at night>, <ACTION>. Warm tungsten lights, steam rising, photorealistic fur with
+    individual hairs catching the light. Audio: sizzling, clinking dishes, soft rain outside, gentle jazzy
+    lo-fi in the background, no dialogue. Vertical 9:16, 8 seconds, one continuous shot, no text.
+  consistency_tips:
+    - "给角色一个“固定设定句”（物种 + 毛色 + 服装 + 小道具），每个镜头开头原样粘贴，不要同义改写。"
+    - "先在 Flow 里用 Ingredients/参考图功能（名称以当前界面为准）固定角色形象，再生成各镜头；或把上一镜头末帧作为下一镜头首帧。"
+    - "同一 idea 里场景只换机位，不换店铺；避免在一个 idea 里让角色穿不同衣服。"
+    - "动作写成单一、可见、可完成的小动作（抛、搅、递），避免“同时做 5 件事”导致画面崩坏。"
+  title_templates:
+    en:
+      - "{subject.name} Opens a Tiny Shop at 3AM"
+      - "A Day in the Life of a {subject.name}"
+      - "{subject.name} Takes the Night Shift Seriously"
+      - "Employee of the Month: {subject.name}"
+      - "POV: A {subject.name} Makes Your Order"
+    zh:
+      - "凌晨三点，{subject}开了一家小店"
+      - "{subject}认真打工的样子太治愈了"
+      - "{subject}：今天也是努力搬砖的一天"
+      - "本月最佳员工竟然是{subject}"
+  desc_templates:
+    en:
+      - "{subject.name} working the night shift in {setting.name}. Would you order from this shop?"
+    zh:
+      - "{setting}里，{subject}正在认真打工。你会点单吗？"
+  risks:
+    - "避免使用/模仿受版权保护的卡通角色与明显的迪士尼/皮克斯/吉卜力角色设计；提示词里不要写出这些工作室名。"
+    - "动物拟人 + 食物：避免出现真实品牌杯子/包装；避免动物“受苦、被烹饪”的暗示（会被举报）。"
+    - "平台 AI 披露与“批量模板化”风险同上；建议每条加不同的剧情小反转，避免复制式内容。"
+  bgm:
+    - "cozy lo-fi jazz with brushed drums, 80 BPM"
+    - "playful ukulele and pizzicato strings"
+    - "warm bossa nova with soft rain ambience"
+  tags_en: ["animals", "cute", "capybara", "cooking", "cozy", "aianimals"]
+  tags_zh: ["萌宠", "动物拟人", "治愈", "打工", "美食"]
+  lexicon:
+    subject:
+      - {name: "Capybara Chef", zh: "卡皮巴拉主厨", ref: "the capybara chef", en: "a calm chubby capybara wearing a tiny white chef's toque and a red apron, warm brown fur", act: "gently flips a golden pancake high into the air with a tiny spatula", fin: "plates the dish with a proud, sleepy blink"}
+      - {name: "Raccoon Barista", zh: "浣熊咖啡师", ref: "the raccoon barista", en: "a clever raccoon with a green barista apron and round glasses, grey fur with a dark eye mask", act: "pours a perfect latte-art leaf from a steaming pitcher", fin: "slides the cup across the counter with a tiny bow"}
+      - {name: "Corgi Baker", zh: "柯基面包师", ref: "the corgi baker", en: "a fluffy orange-and-white corgi in a flour-dusted blue apron and a small baker's hat", act: "pulls a tray of golden croissants out of a brick oven with oversized mitts", fin: "wags its tail as the croissants cool on the rack"}
+      - {name: "Penguin Sushi Chef", zh: "企鹅寿司师傅", ref: "the penguin chef", en: "a dignified emperor penguin wearing a white sushi chef's headband and jacket, glossy black-and-white feathers", act: "shapes a piece of nigiri with quick, precise flipper movements", fin: "places a perfect nigiri on a wooden board and nods solemnly"}
+      - {name: "Hamster Ramen Cook", zh: "仓鼠拉面师傅", ref: "the hamster cook", en: "a round golden hamster in a tiny headband and apron, puffy cheeks, whiskers catching the steam", act: "stretches and swings a long strand of fresh noodles over a bubbling pot", fin: "ladles broth into a bowl and tops it with a tiny egg"}
+      - {name: "Otter Dishwasher", zh: "水獭洗碗工", ref: "the otter", en: "a sleek brown river otter in yellow rubber gloves and a striped apron, wet shiny fur", act: "juggles and scrubs a tower of plates in a frothy sink with delighted splashes", fin: "stacks the sparkling plates in a perfect tower"}
+      - {name: "Bear Pastry Cook", zh: "小熊甜点师", ref: "the bear cook", en: "a big soft brown bear cub in a pink apron holding a piping bag, round ears dusted with powdered sugar", act: "pipes a swirl of whipped cream on a tall cake with intense concentration", fin: "adds a single strawberry on top and claps paws"}
+      - {name: "Sloth Receptionist", zh: "树懒前台", ref: "the sloth", en: "a sleepy three-toed sloth in a tiny navy hotel uniform, mossy green-tinged fur", act: "very slowly stamps a stack of paper while the world rushes around", fin: "finally slides the stamped paper across the desk after a heroic effort"}
+    setting:
+      - {name: "Night Market Stall", zh: "雨夜小吃摊", detail: "rain taps the awning and lantern light flickers", en: "in a tiny street-food stall at a rainy night market with paper lanterns"}
+      - {name: "Dawn Bakery", zh: "清晨面包店", detail: "pale dawn light streams through the flour-dusted window", en: "in a cozy bakery at dawn with fresh loaves in the window"}
+      - {name: "Ramen Counter", zh: "深夜拉面馆", detail: "thick steam drifts across the wooden counter", en: "behind a narrow wooden ramen counter in a steamy late-night shop"}
+      - {name: "Seaside Diner", zh: "海边小餐馆", detail: "waves glitter through the open window behind", en: "in a small seaside diner with checkered floors and sunset light"}
+      - {name: "Rooftop Kitchen", zh: "屋顶厨房", detail: "city lights twinkle far below the open-air kitchen", en: "in an open-air rooftop kitchen above a twinkling city"}
+      - {name: "Forest Cafe", zh: "森林咖啡馆", detail: "fireflies hover outside the round window", en: "in a tiny treehouse cafe in a misty forest"}
+    light:
+      - "warm tungsten light with a soft golden glow"
+      - "neon sign glow mixed with warm kitchen light"
+      - "soft morning window light with gentle haze"
+    style:
+      - "photorealistic fur with individual hairs, documentary look"
+      - "high-end 3D animated feature look with soft subsurface fur shading, original character design"
+  unique_on: [subject, setting]
+  prefix: "{subject}, {setting}, {style}"
+  cameras:
+    hook: ["Medium shot at animal eye level with shallow depth of field", "Low-angle shot from behind the counter"]
+    build: ["Macro insert on tiny paws working precisely", "Slow dolly-in from the side"]
+    escalate: ["Quick whip-pan following the action", "Tracking shot circling the character"]
+    twist: ["Close-up on the character's surprised face", "Sudden wide shot revealing a queue of waiting customers"]
+    payoff: ["Slow dolly-in on the finished dish and a satisfied face", "Gentle pull-back into a warm wide shot of the shop"]
+  beats:
+    hook:
+      - "{subject.ref} {subject.act}; {setting.detail}"
+      - "In one smooth motion, {subject.ref} {subject.act}"
+    build:
+      - "Close on tiny paws as {subject.ref} carefully prepares the next order, ingredients and tools neatly lined up"
+      - "{subject.ref} wipes the counter, checks the order slip, then returns to work"
+    escalate:
+      - "The orders pile up and {subject.ref} speeds up, moving faster and faster while steam and sparks of light fill the shop"
+      - "A bell rings and a long line of customers' shadows appears; {subject.ref} grins and doubles the pace"
+    twist:
+      - "Something goes slightly wrong: a pot boils over, but {subject.ref} catches it at the last moment with a comically calm face"
+      - "{subject.ref} pauses, glances at the camera, and then {subject.act} even more dramatically"
+    payoff:
+      - "{subject.ref} {subject.fin}"
+      - "The shop falls quiet; {subject.ref} {subject.fin} and settles with a content sigh"
+  sfx:
+    - "sizzling pan, clinking dishes, soft rain outside, gentle jazzy lo-fi in the background, no dialogue"
+    - "bubbling broth, wooden spoon taps, cozy cafe murmur, light ukulele"
+    - "oven bell ding, steam hiss, soft paw footsteps, warm ambient room tone"
+
+# ---------------------------------------------------------------------------
+- id: deep_sea_giants
+  name_zh: 深海巨物奇观
+  name_en: Deep Sea Giants
+  keywords: [deep sea, ocean, whale, leviathan, jellyfish, squid, abyss, 深海, 巨物, 鲸, 水母, 海底]
+  hook_formulas:
+    - "“比例震撼”：先给一个小参照物（潜水器/潜水员灯光），再让巨物缓缓进入画面"
+    - "“你以为那是岩石”：画面看似海底地形，下一秒睁开眼睛/动起来（恐惧+惊叹）"
+    - "“深度计数”标题：深度 1000m -> 4000m -> 11000m，每一档出现更大的生物，鼓励看到最后"
+    - "安静的压迫感：低频音效 + 极少的画面运动，强调“被注视”"
+  visual_elements:
+    - 极暗背景 + 生物发光（青蓝/品红）
+    - 悬浮微粒（海雪 marine snow）营造体积光
+    - 小参照物：潜水器、手电光束、残骸、潜水员背影（不露脸）
+    - 巨物只露局部（眼睛/鳍/触须），随后全貌揭示
+  camera_language:
+    - "slow dolly forward with flashlight beam sweeping（手电光扫描揭示）"
+    - "wide low-angle looking up at the giant（仰拍巨物）"
+    - "locked-off static wide to emphasise scale（静态大全景强调比例）"
+    - "slow tilt-up from the tiny submersible to the creature's eye"
+  prompt_template: >-
+    Slow dolly-in through marine snow. A tiny research submersible with warm floodlights hovers in a pitch-black
+    deep ocean while <COLOSSAL CREATURE with bioluminescent details> emerges from the darkness, vast beyond
+    comprehension. Volumetric light beams, cyan and magenta bioluminescence, photorealistic wet textures.
+    Audio: deep low-frequency rumble, muffled sonar pings, distant whale song, no voices. Vertical 9:16,
+    8 seconds, one continuous shot, no text, no watermark.
+  consistency_tips:
+    - "巨物与参照物（潜水器）都写成固定外观描述（颜色/灯数量/体型比例），每镜头原样复用。"
+    - "巨物用“局部 -> 全貌”结构拆成多镜头：眼睛 -> 鳍 -> 全貌，镜头间保持同一发光色（如 cyan bioluminescence）。"
+    - "不要在一个 8 秒镜头里同时出现多种大型生物，容易穿模/融合。"
+  title_templates:
+    en:
+      - "Something Huge Is Hiding at the Bottom of the Ocean"
+      - "Going Deeper: Meet the {subject.name}"
+      - "The {subject.name} Was Watching the Whole Time"
+      - "You Wouldn't Dive Here: {subject.name}"
+      - "Scale Check: {subject.name} Next to a Submarine"
+    zh:
+      - "深海底部，藏着一只{subject}"
+      - "潜水器的灯光一照，{subject}出现了"
+      - "比例震撼：当{subject}游过来"
+      - "不要往下看，{subject}在看你"
+  desc_templates:
+    en:
+      - "A research sub meets a {subject.name} in {setting.name}. Imagine this being real. AI-generated fantasy creature."
+    zh:
+      - "潜水器在{setting}遇见了{subject}。这是 AI 生成的奇幻生物。"
+  risks:
+    - "写实风“假新闻”风险：不要标成“真实拍摄/科考发现”，描述里明确写 AI 生成，避免被判定为误导。"
+    - "不要用真实潜水器品牌/机构 logo（如 NOAA、具体深潜器名称）。"
+    - "平台 AI 披露同上；恐怖/惊吓类镜头注意不低龄推荐（YouTube 可能年龄限制）。"
+  bgm:
+    - "dark ambient drones with deep sub-bass swells, sparse piano"
+    - "cinematic slow strings with distant whale-like synth calls"
+    - "minimal sonar-ping rhythm with eerie pads"
+  tags_en: ["deepsea", "ocean", "giant", "scary", "mystery", "leviathan"]
+  tags_zh: ["深海", "巨物", "海洋", "恐惧", "奇观"]
+  lexicon:
+    subject:
+      - {name: "Leviathan Anglerfish", zh: "城市般大的灯笼鱼", ref: "the leviathan", en: "a colossal anglerfish the size of a city block with a glowing cyan lure and translucent teeth, dark scaly skin", reveal: "its enormous lure ignites like a lighthouse"}
+      - {name: "Cathedral Jellyfish", zh: "教堂大小的水母", ref: "the jellyfish", en: "a gigantic translucent jellyfish as big as a cathedral, pulsing bell with glowing magenta veins and long drifting tentacles", reveal: "its bell lights up from inside like a stained-glass dome"}
+      - {name: "Ancient Sea Turtle", zh: "背着森林的远古海龟", ref: "the turtle", en: "an ancient sea turtle as large as an island with a shell covered in barnacles and a small glowing coral forest", reveal: "its heavy eye opens slowly, ancient and calm"}
+      - {name: "Giant Squid", zh: "巨型大王乌贼", ref: "the squid", en: "a giant squid with enormous dark eyes and red-pink skin flickering with bioluminescent patterns", reveal: "its huge eye turns and locks onto the light"}
+      - {name: "Galaxy Manta Ray", zh: "银河纹曼塔鳐", ref: "the manta ray", en: "a gigantic abyssal manta ray whose back is covered in glowing star-like spots like a galaxy", reveal: "its wings ripple and a trail of stars follows behind"}
+      - {name: "Abyssal Whale", zh: "深渊巨鲸", ref: "the whale", en: "an unimaginably huge pale whale with scarred skin and faint glowing markings gliding through the dark", reveal: "its low song vibrates through the water and the sediment lifts"}
+      - {name: "Sunken City Eel", zh: "缠绕沉没都市的巨鳗", ref: "the eel", en: "a colossal ribbon-like eel with luminous blue stripes coiled around the ruins of a sunken skyscraper", reveal: "a luminous stripe runs along its length, lighting the ruins one by one"}
+    setting:
+      - {name: "the Midnight Zone", zh: "午夜带", detail: "marine snow drifts down through the floodlight", en: "in the pitch-black midnight zone of the ocean, tiny drifting marine snow"}
+      - {name: "a Deep Trench", zh: "深海海沟", detail: "the trench wall disappears into black below", en: "over the edge of a bottomless deep-sea trench"}
+      - {name: "Sunken Ruins", zh: "沉没遗迹", detail: "broken stone columns loom in the beam", en: "among the ruins of a sunken ancient city covered in coral"}
+      - {name: "Arctic Ice Cave", zh: "极地冰下", detail: "pale turquoise ice glows above in the distance", en: "beneath thick Arctic ice with faint turquoise light filtering from above"}
+      - {name: "a Shipwreck Field", zh: "沉船墓地", detail: "rusted hulls tilt in the dark behind", en: "in a field of rusted shipwrecks on the sea floor"}
+    scale: 
+      - "a tiny research submersible with two warm floodlights"
+      - "a lone diver seen from behind with a handheld flashlight, no face visible"
+      - "a small yellow ROV with a bright lamp"
+    light:
+      - "cyan and magenta bioluminescence with volumetric floodlight beams"
+      - "faint blue-green glow with deep black shadows and shafts of light"
+    style:
+      - "photorealistic, cinematic scale, wet organic textures, fine particulate haze"
+      - "ultra-realistic documentary look, anamorphic flare, heavy depth haze"
+  unique_on: [subject, setting]
+  prefix: "{subject}, {setting}, with {scale} for scale, {style}"
+  cameras:
+    hook: ["Slow dolly forward with a flashlight beam sweeping the dark", "Locked-off static wide on the small vessel"]
+    build: ["Slow tilt up from the tiny vessel to the darkness above", "Gentle lateral drift past floating marine snow"]
+    escalate: ["Slow push-in as the shape grows beyond the frame", "Low-angle wide looking up at the silhouette"]
+    twist: ["Extreme close-up on a huge eye or glowing feature", "Sudden pull-back revealing the full size"]
+    payoff: ["Slow pull-back with the creature gliding away into the black", "Static wide shot, the small vessel dwarfed by the giant"]
+  beats:
+    hook:
+      - "The small light beam sweeps across the dark; something vast and smooth slowly enters the edge of the frame; {setting.detail}"
+      - "Silence, then a faint glow appears in the distance and grows steadily brighter as {subject.ref} approaches"
+    build:
+      - "{subject.ref} glides closer, only a fraction of its body visible at the edge of the light"
+      - "The floodlight reveals more and more of {subject.ref}, and the tiny vessel looks like a grain of sand"
+    escalate:
+      - "The shape keeps growing until it fills the entire frame, bioluminescent patterns rippling across its body"
+      - "{subject.ref} passes over the vessel, blotting out the faint light from above"
+    twist:
+      - "{subject.reveal}"
+      - "What looked like a rock face suddenly shifts: it was part of {subject.ref} the whole time"
+    payoff:
+      - "{subject.ref} turns slowly and drifts away into the darkness, leaving the small light alone in the vast black"
+      - "The light fades and a faint glow pulses once more in the distance before silence returns"
+  sfx:
+    - "deep low-frequency rumble, muffled sonar pings, distant whale song, no voices"
+    - "underwater ambience, heavy slow bubbling, eerie metallic creaks, faint heartbeat bass"
+    - "hydrophone-like hum, soft sonar pulse, vast empty reverb"
+
+# ---------------------------------------------------------------------------
+- id: impossible_cut
+  name_zh: 物理反差/不可能材质切割
+  name_en: Impossible Material Cutting
+  keywords: [cut, slice, knife, glass, jelly, crystal, lava, 切, 切割, 玻璃, 果冻, 熔岩, 材质]
+  hook_formulas:
+    - "“看起来是X，切开是Y”：外表是石头/玻璃/金属，切开是蛋糕/果冻/岩浆（材质反差）"
+    - "第 1 秒刀已在物体上，切下去前不超过 2 秒；强音效（crack / squish / crunch）驱动留存"
+    - "“Wait for the last cut”：最后一刀揭示彩蛋（宝石/星空/发光内部）"
+    - "标题里写出反差：Glass apple? Lava cake? 让观众点开验证"
+  visual_elements:
+    - 极度干净的极简背景（白砧板/黑大理石），物体居中，聚光灯
+    - 明显的外壳纹理 + 切面内部对比（颜色/透明度/发光）
+    - 刀具反光与切面特写
+    - 不露脸，仅见戴手套的手腕以下或刀自己滑动
+  camera_language:
+    - "top-down locked camera on cutting board（俯拍切菜板）"
+    - "macro side angle on the blade edge（刀刃侧面微距）"
+    - "slow-motion close-up on the cut face（切面慢动作）"
+    - "hero push-in on the final reveal（终极揭示推近）"
+  prompt_template: >-
+    Top-down shot on a clean marble counter. <OBJECT that looks like <MATERIAL A>>. A sharp chef's knife
+    (only a gloved hand visible from the wrist down) slices through it in slow motion, revealing
+    <INTERIOR that is <MATERIAL B>>. Crisp spotlight from above, glossy reflections on the blade.
+    Audio: crisp crunch of a hard shell cracking, wet squish, soft knife tap on the board, no music.
+    Vertical 9:16, 8 seconds, one continuous shot, no text, no watermark.
+  consistency_tips:
+    - "外壳/内部两个描述都写进前缀（“looks like glass, actually soft jelly inside”），每镜头复用，避免内部每次不同。"
+    - "切割类不需要角色一致，但要固定刀具与砧板描述（颜色、材质），否则镜头间会“穿帮”。"
+    - "一个 idea 里每镜头只切一次，镜头递进：外壳 -> 切面 -> 内部特写 -> 最后一刀彩蛋。"
+  title_templates:
+    en:
+      - "Is This a {subject.name}? Wait For the Cut"
+      - "Cutting a {subject.name} Is Dangerously Satisfying"
+      - "It Looks Real Until the Knife Goes In: {subject.name}"
+      - "The Last Cut Changes Everything ({subject.name})"
+    zh:
+      - "切开{subject}的那一刻，我愣住了"
+      - "这个{subject}到底是什么材质？"
+      - "最后一刀才是重点：{subject}"
+      - "{subject}切割挑战，解压到头皮发麻"
+  desc_templates:
+    en:
+      - "A {subject.name} that is not what it seems. Turn the sound on."
+    zh:
+      - "{subject}，外表和内里完全不一样。开声音看。"
+  risks:
+    - "刀具内容：画面强调“厨房切割”，不要出现对人/动物的暴力暗示，避免被判定为危险行为展示。"
+    - "高同质化：切割类账号很多，需在材质创意上差异化；批量生成请人工挑选最佳 20%。"
+    - "不要写真实食品品牌/包装；AI 披露同上。"
+  bgm:
+    - "none or very quiet minimal clicks, focus on SFX"
+    - "ambient tick-tock beat with soft synth pad"
+    - "light percussive lo-fi, 90 BPM"
+  tags_en: ["satisfying", "cutting", "asmr", "oddlysatisfying", "glassfruit"]
+  tags_zh: ["解压", "切割", "ASMR", "反差", "材质"]
+  lexicon:
+    subject:
+      - {name: "Glass Strawberry", zh: "玻璃草莓", ref: "the strawberry", en: "a transparent glass strawberry with a crystal-clear shell and a green leaf crown", inside: "soft, wobbling red strawberry jelly with tiny seeds"}
+      - {name: "Obsidian Rock", zh: "黑曜石", ref: "the rock", en: "a rough black obsidian-looking rock with glossy sharp edges", inside: "gooey molten chocolate lava glowing orange-red"}
+      - {name: "Chrome Apple", zh: "镀铬苹果", ref: "the apple", en: "a mirror-chrome metallic apple reflecting the studio lights", inside: "fluffy white cotton-candy-like cloud layers with glitter"}
+      - {name: "Crystal Watermelon", zh: "水晶西瓜", ref: "the watermelon", en: "a watermelon made of faceted green crystal", inside: "a deep blue night sky with swirling pink stars"}
+      - {name: "Gold Bar Soap", zh: "金砖", ref: "the gold bar", en: "a heavy polished gold bar stamped with a plain texture and no logo", inside: "layers of soft vanilla sponge cake with golden syrup"}
+      - {name: "Ice Pebble", zh: "冰石", ref: "the pebble", en: "a smooth grey river pebble with fine cracks", inside: "bright glowing turquoise liquid sealed in clear ice"}
+      - {name: "Cloud Cushion", zh: "云朵抱枕", ref: "the cushion", en: "a plump white cushion that looks like soft cloud fabric", inside: "tiny bright rain drops and a miniature rainbow"}
+      - {name: "Lemon Gemstone", zh: "宝石柠檬", ref: "the lemon", en: "a bright yellow lemon carved out of faceted topaz", inside: "sparkling lemonade bubbles flowing like a fountain"}
+    setting:
+      - {name: "White Kitchen", zh: "极简白色厨房", detail: "soft daylight bounces off the clean white counter", en: "on a wooden cutting board in a minimalist white kitchen"}
+      - {name: "Black Marble", zh: "黑色大理石台", detail: "a hard spotlight picks out every reflection", en: "on a black marble counter under a single hard spotlight"}
+      - {name: "Dark Pedestal", zh: "暗色展台", detail: "a slow glow outlines the pedestal edges", en: "on a rotating pedestal in a dark studio"}
+      - {name: "Concrete Studio", zh: "混凝土工作台", detail: "dust particles float in the window light", en: "on a raw concrete workbench near a window"}
+    light:
+      - "crisp spotlight from above with glossy reflections"
+      - "soft diffused daylight with sharp specular highlights on the blade"
+    style:
+      - "hyper-realistic 4K macro product look, razor-sharp detail"
+      - "ultra-clean commercial food photography look"
+  unique_on: [subject, setting]
+  prefix: "{subject}, which looks solid on the outside but hides {subject.inside} inside, {setting}, a sharp stainless chef's knife with only a gloved hand visible from the wrist down, {style}"
+  cameras:
+    hook: ["Top-down locked-off shot", "Low side angle at the board level"]
+    build: ["Macro side view on the blade edge touching the surface", "Slow push-in on the first incision"]
+    escalate: ["Slow-motion close-up on the widening cut", "Macro view as the two halves begin to separate"]
+    twist: ["Slow-motion close-up of the cut face being revealed", "Hero push-in on the cross-section"]
+    payoff: ["Slow orbit around the two halves", "Static macro on the glowing interior, loop-friendly"]
+  beats:
+    hook:
+      - "The knife rests on {subject.ref}; one light tap and a hairline crack races across its shell; {setting.detail}"
+      - "The knife presses down and {subject.ref} makes a crisp cracking sound as the blade sinks in"
+    build:
+      - "The blade glides slowly through {subject.ref}, the shell splitting with a clean line"
+      - "The knife slowly rocks through the outer layer, tiny fragments spraying outward"
+    escalate:
+      - "The cut widens and a glimmer of something unexpected shines from the gap"
+      - "The two halves begin to part, and a wobble ripples through the cut surface"
+    twist:
+      - "The halves fall open to reveal {subject.inside}, a total contrast with the outside"
+      - "The last cut lands and the inside bursts out: {subject.inside}"
+    payoff:
+      - "The two halves rock gently and settle, showing {subject.inside} in perfect cross-section"
+      - "A final soft wobble, then stillness; the cross-section gleams under the light"
+  sfx:
+    - "crisp crunch of a hard shell cracking, wet squish, soft knife tap on the board, no music"
+    - "glassy crack, deep slice, a short soft jiggle, quiet room tone"
+    - "satisfying slow slice, gentle thud on wood, tiny crystalline sparkle"
+
+# ---------------------------------------------------------------------------
+- id: miniature_world
+  name_zh: 迷你世界
+  name_en: Miniature Worlds
+  keywords: [miniature, tiny, tilt-shift, diorama, village, 迷你, 微缩, 小人国, 模型, 移轴]
+  hook_formulas:
+    - "“在XX上的一座小镇”：日常大物体（面包/咖啡杯/键盘）上长出微缩世界，反差即点击理由"
+    - "移轴 + 小人忙碌：观众的“全知视角”满足感，容易刷到停"
+    - "巨物入侵：一滴水/一只勺子/一只瓢虫从天而降，微缩居民的反应是笑点"
+    - "系列化：同一个小镇做“春夏秋冬”“清晨/夜晚”，拉长关注周期"
+  visual_elements:
+    - 实物模型质感（木头、黏土、塑料草）+ 微小 LED 灯
+    - 移轴摄影（tilt-shift）：极浅景深，上下虚化
+    - 微小居民（无五官木偶/黏土小人/小动物）
+    - 日常物体作为地形：面包山、咖啡湖、毛巾雪山
+  camera_language:
+    - "tilt-shift high-angle overview（移轴高角度俯瞰）"
+    - "gentle crane-down into the town（缓慢下摇进小镇）"
+    - "ground-level tracking shot among tiny figures（小人高度跟拍）"
+    - "macro insert on tiny details（微缩细节特写）"
+  prompt_template: >-
+    Tilt-shift high-angle shot of <MINIATURE VILLAGE built on <EVERYDAY OBJECT>>, handmade practical model
+    look with tiny glowing LED windows and faceless wooden figurines working. Warm window lamp light,
+    shallow depth of field. <GIANT EVENT> happens at the edge of the town. Audio: tiny footsteps, wood
+    clicks, distant music box, gentle room tone. Vertical 9:16, 8 seconds, one continuous shot, no text.
+  consistency_tips:
+    - "固定“小镇地形 + 建筑配色 + 小人造型（颜色/帽子）”为前缀，每镜头复用。"
+    - "镜头递进：全景 -> 街道 -> 特写 -> 巨物入侵，不要同一 idea 换不同底座物体。"
+    - "小人写“faceless wooden figurines”，减少 Veo 生成怪异小脸的概率。"
+  title_templates:
+    en:
+      - "I Built a Tiny {subject.name} (You Can Live Here)"
+      - "A Whole {subject.name} Fits on This Table"
+      - "Tiny People vs A Giant Surprise: {subject.name}"
+      - "Satisfying Miniature: {subject.name}"
+    zh:
+      - "我做了一个{subject}，好想搬进去住"
+      - "{subject}：小人国居民的一天"
+      - "小人国遭遇巨物入侵：{subject}"
+      - "迷你世界治愈合集：{subject}"
+  desc_templates:
+    en:
+      - "Tiny world: {subject.name} ({setting.name}). Which detail did you spot first?"
+    zh:
+      - "迷你世界：{subject}（{setting}）。你最先看到哪个细节？"
+  risks:
+    - "AI 微缩风格很常见，需靠“巨物入侵”剧情与音效差异化。"
+    - "不要使用真实品牌包装做“地形”（如某品牌零食盒）；用通用物体。"
+    - "如声称“手工模型”会构成误导，应明确标 AI 生成。"
+  bgm:
+    - "tinkling music box with soft marimba"
+    - "light whimsical pizzicato strings, 100 BPM"
+    - "cozy acoustic guitar with gentle glockenspiel"
+  tags_en: ["miniature", "tinyworld", "tiltshift", "diorama", "cozy"]
+  tags_zh: ["迷你世界", "微缩", "移轴", "小人国", "治愈"]
+  lexicon:
+    subject:
+      - {name: "Bread Village", zh: "面包上的中世纪小镇", ref: "the village", en: "a tiny medieval village with stone houses and red roofs built on top of a crusty sourdough loaf", intruder: "a giant butter knife slowly glides across the hillside spreading golden butter"}
+      - {name: "Coffee Harbor", zh: "咖啡杯里的小港口", ref: "the harbor", en: "a tiny fishing harbor with wooden boats and lighthouses built around the rim of a coffee cup", intruder: "a huge sugar cube plops into the coffee, sending a wave through the harbor"}
+      - {name: "Watermelon Farm", zh: "西瓜片上的小农场", ref: "the farm", en: "a tiny farm with green fields, windmills and tractors built on a slice of watermelon", intruder: "a giant ladybug lumbers across the field like a friendly monster"}
+      - {name: "Keyboard Railway", zh: "键盘上的小火车站", ref: "the railway", en: "a tiny steam railway station with a toy train running across the keys of a vintage typewriter", intruder: "a huge raindrop from a dropper falls and splashes across the tracks"}
+      - {name: "Seashell City", zh: "贝壳里的海滨城市", ref: "the city", en: "a tiny glowing seaside city spiraling inside a large pink seashell", intruder: "a giant crab claw gently pokes into the shell opening"}
+      - {name: "Ice Cream Ski Resort", zh: "冰淇淋滑雪场", ref: "the resort", en: "a tiny ski resort with chairlifts and cabins built on a big scoop of vanilla ice cream", intruder: "a giant spoon slowly descends and takes a scoop out of the mountain"}
+      - {name: "Towel Mountain Camp", zh: "毛巾雪山露营地", ref: "the camp", en: "a tiny camping site with glowing tents and a campfire on a folded white towel mountain", intruder: "a huge fan breeze rolls through and makes all the tents flutter"}
+      - {name: "Teapot Garden", zh: "茶壶花园", ref: "the garden", en: "a tiny terraced garden with flowers, bridges and a pond on the lid of a porcelain teapot", intruder: "a huge cloud of steam rises and drifts over the garden like fog"}
+    setting:
+      - {name: "Kitchen Table", zh: "厨房餐桌", detail: "warm window light falls over the wooden table", en: "on a sunlit wooden kitchen table"}
+      - {name: "Night Desk", zh: "深夜书桌", detail: "a desk lamp throws warm light across the scene", en: "on a dark desk lit by a warm desk lamp"}
+      - {name: "Rainy Windowsill", zh: "雨天窗台", detail: "raindrops streak the window behind", en: "on a windowsill with rain streaking down the glass behind"}
+      - {name: "Workshop Bench", zh: "工作台", detail: "sawdust floats in the amber light", en: "on a cluttered carpentry workbench with sawdust in the air"}
+    light:
+      - "warm window lamp light with tiny glowing LEDs"
+      - "soft morning light with long gentle shadows"
+    style:
+      - "handmade practical miniature model look, tilt-shift, faceless wooden figurines, photoreal"
+      - "tilt-shift macro photography, tiny props with clay and felt textures, photoreal"
+  unique_on: [subject, setting]
+  prefix: "{subject}, {setting}, {style}"
+  cameras:
+    hook: ["Tilt-shift high-angle overview", "Slow crane-down into the town"]
+    build: ["Ground-level tracking shot among tiny figures", "Gentle lateral dolly along the main street"]
+    escalate: ["Macro insert on tiny figures hurrying", "Slow push-in towards a glowing window"]
+    twist: ["Wide shot with the giant intruder entering frame", "Low-angle shot looking up at the intruder"]
+    payoff: ["Slow pull-back to the tilt-shift overview", "Static high-angle wide, loop-friendly"]
+  beats:
+    hook:
+      - "The whole of {subject.ref} comes into view, tiny faceless wooden figurines working, windows glowing; {setting.detail}"
+      - "Tiny lights turn on window by window across {subject.ref} as the figurines start their day"
+    build:
+      - "Tiny wooden figurines carry crates and wave lanterns along the streets of {subject.ref}"
+      - "Smoke curls from tiny chimneys while figurines gather in the central square"
+    escalate:
+      - "The figurines rush towards the edge of the scene as something huge casts a shadow over {subject.ref}"
+      - "Bells ring in the tiny tower and everyone looks up"
+    twist:
+      - "Then {subject.intruder}"
+      - "Suddenly {subject.intruder}; the figurines scatter in comical surprise"
+    payoff:
+      - "Everything calms; the figurines return to their jobs and the windows glow warmly again"
+      - "The camera floats up and away, leaving {subject.ref} as a glowing jewel on the table"
+  sfx:
+    - "tiny footsteps, wood clicks, distant music box, gentle room tone"
+    - "faint bells, soft clinking of tiny tools, warm ambient hum"
+    - "small crowd murmur at miniature scale, light chime, soft rustling felt"
+
+# ---------------------------------------------------------------------------
+- id: extreme_weather
+  name_zh: 极端天气奇观
+  name_en: Extreme Weather Spectacle
+  keywords: [tornado, storm, lightning, snow, aurora, tsunami, hurricane, 龙卷风, 风暴, 闪电, 极光, 天气]
+  hook_formulas:
+    - "“如果XX变成天气”脑洞：萤火虫龙卷风、糖果冰雹、云海海啸，一句话即看懂"
+    - "手机旁观者视角 + 轻微抖动：增强“真实拍到了”的临场感（务必标注 AI）"
+    - "压迫感倒计时：远景小人/房屋 -> 巨大天象逼近 -> 突然的静默 -> 爆发"
+    - "美与危险并存：先美后怕，评论区“这要是真的该多好/多可怕”"
+  visual_elements:
+    - 巨大体量的天象（龙卷风、云墙、闪电、极光）与小体量的参照（谷仓、公路、人影背面）
+    - 体积光/丁达尔效应/逆光云层
+    - 暴风粒子（雪、沙、花瓣）
+    - 低饱和天气色调 + 一个高饱和“奇异元素”
+  camera_language:
+    - "handheld smartphone vertical video, slight shake（手机竖拍，轻微抖动）"
+    - "dashcam fixed wide through windshield（行车记录仪视角）"
+    - "drone pull-back reveal（无人机拉远揭示）"
+    - "locked-off timelapse-style wide（延时风格大全景）"
+  prompt_template: >-
+    Handheld vertical smartphone footage filmed by a bystander: <HUGE WEATHER PHENOMENON with a surreal
+    twist> advancing over <SETTING with a small reference object>. Overcast low-saturation palette with one
+    vivid surreal color, volumetric light, flying particles, slight camera shake. Audio: roaring wind, distant
+    thunder, rattling debris, no voices. Vertical 9:16, 8 seconds, one continuous shot, no text.
+  consistency_tips:
+    - "同一 idea 里固定“地点 + 参照物（红色谷仓/路灯）+ 天气主体”，只改变机位与阶段（逼近/抵达/离开）。"
+    - "手机视角写进每个镜头（handheld smartphone, vertical），保持像同一部手机拍的。"
+    - "避免出现真实可辨识的地标/城市名与真实灾害名称。"
+  title_templates:
+    en:
+      - "Something Strange Is Rolling In: {subject.name}"
+      - "Filmed From My Window: {subject.name}"
+      - "When the Sky Does THIS: {subject.name}"
+      - "Nature Is Insane: {subject.name} (AI)"
+    zh:
+      - "窗外出现了{subject}，我愣在原地"
+      - "{subject}来了，这是什么天气？"
+      - "AI 脑洞天气预报：今天有{subject}"
+      - "比电影还震撼的{subject}"
+  desc_templates:
+    en:
+      - "{subject.name} over {setting.name}. AI-generated fantasy weather, not real footage."
+    zh:
+      - "{setting}上空出现{subject}。AI 生成的奇幻天气，非真实影像。"
+  risks:
+    - "写实“灾难/天气”AI 视频极易被误认为真实新闻：必须在描述/画面外标注 AI 生成，避免误导与社区举报。"
+    - "避免使用真实灾害事件（如某次台风/地震）的名称、地点、受害者元素。"
+    - "平台 AI 披露同上；YouTube 对“逼真合成事件”要求合成内容标签。"
+  bgm:
+    - "epic cinematic drones with distant timpani"
+    - "tense minimal strings that bloom into a warm major chord"
+    - "pure ambient wind and thunder, no music"
+  tags_en: ["weather", "storm", "tornado", "nature", "epic", "ai"]
+  tags_zh: ["极端天气", "龙卷风", "奇观", "震撼", "脑洞"]
+  lexicon:
+    subject:
+      - {name: "Firefly Tornado", zh: "萤火虫龙卷风", ref: "the tornado", en: "a huge slow tornado made entirely of glowing fireflies, spiraling up into a violet twilight sky"}
+      - {name: "Cloud Tsunami", zh: "云海海啸", ref: "the cloud wave", en: "a towering white wall of cloud rolling like a tsunami wave, lit gold from behind"}
+      - {name: "Crystal Hailstorm", zh: "水晶冰雹", ref: "the hailstorm", en: "a storm of glittering crystal hailstones falling in slow shafts of light and shattering into sparkles"}
+      - {name: "Desert Blizzard", zh: "撒哈拉暴雪", ref: "the blizzard", en: "a heavy blizzard sweeping across red desert dunes, snow piling on cactus and sand"}
+      - {name: "Aurora Rain", zh: "极光雨", ref: "the aurora", en: "curtains of green and pink aurora descending as glowing rain over the land"}
+      - {name: "Fire Tornado Sunflowers", zh: "向日葵田里的火焰龙卷", ref: "the fire whirl", en: "a tall swirling fire whirl twisting through a field of sunflowers that turn to face it"}
+      - {name: "Petal Hurricane", zh: "花瓣飓风", ref: "the petal storm", en: "a vast hurricane of pink cherry-blossom petals with a calm bright eye in the center"}
+      - {name: "Lightning Garden", zh: "闪电森林", ref: "the lightning", en: "branching blue lightning bolts that grow like trees from the ground up to the clouds"}
+    setting:
+      - {name: "a Wheat Field", zh: "麦田", detail: "a lone red barn stands in the foreground", en: "above a quiet golden wheat field with a lone red barn"}
+      - {name: "a Coastal Village", zh: "海边小镇", detail: "tiny white houses and a lighthouse line the shore", en: "above a sleepy coastal village with a lighthouse"}
+      - {name: "a Salt Flat", zh: "盐湖", detail: "the flat mirror-like ground reflects the whole sky", en: "across a vast mirror-like salt flat reflecting the sky"}
+      - {name: "a Neon Downtown", zh: "霓虹市区", detail: "traffic lights and neon signs flicker below", en: "over a neon-lit downtown at dusk with wet streets"}
+      - {name: "a Mountain Road", zh: "山间公路", detail: "a lonely car with red tail lights winds along the road", en: "along a winding mountain road with a lone car"}
+    light:
+      - "dramatic low-saturation light with one vivid surreal color"
+      - "golden backlight breaking through dark storm clouds"
+    style:
+      - "handheld vertical smartphone footage filmed by a bystander, slight shake, photoreal"
+      - "dashcam wide-angle footage through a windshield, photoreal, slight lens flare"
+  unique_on: [subject, setting]
+  prefix: "{style}: {subject}, {setting}"
+  cameras:
+    hook: ["Handheld smartphone vertical shot with slight shake", "Locked-off wide shot"]
+    build: ["Slow handheld pan following the phenomenon", "Drone pull-back revealing its size"]
+    escalate: ["Camera shakes harder as it advances closer", "Rapid handheld push-in towards the horizon"]
+    twist: ["Sudden silence and a slow tilt-up to the sky", "Wide shot with a small silhouette in the foreground"]
+    payoff: ["Static wide shot as the phenomenon recedes", "Slow pull-back with warm light breaking through"]
+  beats:
+    hook:
+      - "In the distance, {subject.ref} slowly takes shape on the horizon while {setting.detail}"
+      - "The air goes still; then {subject.ref} rises above the horizon, enormous and silent"
+    build:
+      - "{subject.ref} advances steadily, particles and debris swirling around the edges of the frame"
+      - "The light changes colors as {subject.ref} spreads across the sky"
+    escalate:
+      - "{subject.ref} is now towering overhead, wind whipping the ground and the camera shaking"
+      - "The roar grows as {subject.ref} sweeps closer, filling more than half of the frame"
+    twist:
+      - "Everything suddenly goes quiet; {subject.ref} opens into a strangely beautiful calm glowing center"
+      - "A shaft of golden light breaks through {subject.ref}, turning the whole scene surreal and beautiful"
+    payoff:
+      - "{subject.ref} slowly drifts away over the landscape, leaving glittering particles floating in the air"
+      - "The wind dies down and calm sunlight returns while {subject.ref} fades on the horizon"
+  sfx:
+    - "roaring wind, distant thunder, rattling debris, no voices"
+    - "low rolling thunder, howling gusts, crackling electricity, quiet aftermath hush"
+    - "deep wind rumble, soft tinkling particles, slow swelling ambience"
+
+# ---------------------------------------------------------------------------
+- id: food_anthro
+  name_zh: 食物拟人
+  name_en: Anthropomorphic Food
+  keywords: [food, dumpling, sushi, ice cream, claymation, stop motion, 食物, 饺子, 寿司, 冰淇淋, 黏土]
+  hook_formulas:
+    - "食物过“人类日常”：饺子泡温泉、冰淇淋怕热逃跑、蛋糕上班通勤"
+    - "危机 -> 逃脱：食物角色面对“被吃/融化”的危机，最后巧妙逃脱或自洽收尾（避免血腥）"
+    - "黏土/定格动画质感 + 夸张音效（啵、咕嘟、吱），低成本高识别"
+    - "系列化：同一食材宇宙（早餐小队/甜点小队），做角色合集"
+  visual_elements:
+    - 黏土/橡皮泥/定格动画质感，指纹纹理可见
+    - 简单的圆点眼睛、无嘴或小嘴（避免恐怖谷）
+    - 高饱和暖色背景，厨房/蒸笼/餐盘作为“场景”
+    - 蒸汽、融化、汤汁等动态
+  camera_language:
+    - "eye-level stop-motion style static shot（定格动画风平视）"
+    - "macro close-up on the face and texture（脸部和质感特写）"
+    - "slow dolly-in on the character's reaction（反应镜头推近）"
+    - "top-down shot of the dish as a stage（俯拍餐盘作为舞台）"
+  prompt_template: >-
+    Stop-motion claymation style, eye-level static shot. <FOOD CHARACTER with simple bead eyes and
+    fingerprint clay texture> <ACTION> in <FOOD-THEMED SCENE>. Bright saturated colors, soft studio light.
+    Audio: playful pops and squeaks, bubbling water, light xylophone, no dialogue. Vertical 9:16, 8 seconds,
+    one continuous shot, no text.
+  consistency_tips:
+    - "角色描述固定为“形状 + 颜色 + 眼睛 + 材质”（如 plump dumpling, two bead eyes, clay fingerprints）。"
+    - "指定“stop-motion claymation”并在每个镜头重复，避免有的镜头变成写实、有的变成 3D 动画。"
+    - "同 idea 中背景道具不变（蒸笼/餐盘/冰激凌杯），只变机位与情节阶段。"
+  title_templates:
+    en:
+      - "{subject.name} Has the Best Day Ever"
+      - "Please Don't Eat {subject.name}"
+      - "{subject.name} Is Just Trying to Relax"
+      - "A Very Dramatic Day for a {subject.name}"
+    zh:
+      - "{subject}：今天也是努力活着的一天"
+      - "别吃{subject}，它今天已经够难了"
+      - "{subject}的高光时刻"
+      - "当{subject}有了自己的小情绪"
+  desc_templates:
+    en:
+      - "{subject.name} in {setting.name}. Stop-motion style, AI-made."
+    zh:
+      - "{setting}里的{subject}，定格动画风，AI 生成。"
+  risks:
+    - "避免带有“食物被虐待/痛苦惨叫”的暗黑向，易被举报；以“可爱/搞笑/治愈”为主。"
+    - "不要使用知名食品 IP 形象（如品牌吉祥物）与真实品牌包装。"
+    - "儿童向内容：若面向儿童观众，YouTube 的“为儿童打造（made for kids）”设置会限制评论/个性化，需谨慎选择。"
+  bgm:
+    - "playful xylophone and pizzicato, 110 BPM"
+    - "bouncy ukulele with whistling"
+    - "dreamy toy piano with soft bubbles"
+  tags_en: ["cutefood", "claymation", "stopmotion", "foodcharacters", "cozy"]
+  tags_zh: ["食物拟人", "黏土", "定格动画", "可爱", "治愈"]
+  lexicon:
+    subject:
+      - {name: "Dumpling", zh: "小笼包", ref: "the dumpling", en: "a plump white soup dumpling with delicate pleats on top, two black bead eyes, clay fingerprint texture", act: "relaxes in a bamboo steamer like a hot tub, with a tiny slice of cucumber over its eyes", fin: "pops up out of the steam with a happy bounce"}
+      - {name: "Ice Cream Scoop", zh: "冰淇淋球", ref: "the ice cream", en: "a pink strawberry ice cream scoop in a waffle cone with two bead eyes and a few sprinkles, clay texture", act: "nervously hops from shade to shade, trying to avoid the sun and melting drips", fin: "reaches a tiny umbrella and sighs with relief"}
+      - {name: "Fried Egg", zh: "荷包蛋", ref: "the fried egg", en: "a glossy fried egg with a golden yolk, two bead eyes, wobbly white edges, clay texture", act: "sizzles happily on a pan and bounces to the rhythm", fin: "slides onto a slice of toast like a cozy bed"}
+      - {name: "Sushi Roll", zh: "寿司卷", ref: "the sushi roll", en: "a cute salmon nigiri with two bead eyes on a rice bed, shiny orange fish, clay texture", act: "rides the conveyor belt like a tiny commuter, waving to other plates", fin: "hops off at its stop with a happy wiggle"}
+      - {name: "Avocado", zh: "牛油果", ref: "the avocado", en: "an avocado half with a smooth brown pit like a tummy, two bead eyes, clay texture", act: "stretches in the morning and does yoga on a cutting board", fin: "balances perfectly and glows with calm"}
+      - {name: "Boba Cup", zh: "珍珠奶茶", ref: "the boba", en: "a clear cup of milk tea with black tapioca pearls that have little bead eyes, clay texture", act: "makes the pearls dance and hop up the straw one by one", fin: "the pearls cheer and burst into a tiny fountain"}
+      - {name: "Pancake Stack", zh: "松饼塔", ref: "the pancakes", en: "a tall stack of fluffy golden pancakes with melting butter on top and two bead eyes, clay texture", act: "wobbles carefully while syrup slowly drips down like a waterfall", fin: "settles with a satisfied jiggle"}
+      - {name: "Ramen Bowl", zh: "拉面碗", ref: "the ramen", en: "a steaming ramen bowl with a smiling egg, narutomaki swirl and noodles like hair, bead eyes, clay texture", act: "stretches its noodles up like arms and slurps itself with delight", fin: "settles into the broth with a happy sigh"}
+    setting:
+      - {name: "a Bamboo Steamer Spa", zh: "竹蒸笼温泉", detail: "warm steam curls around the bamboo", en: "in a cozy steamer-basket spa with warm steam and tiny bamboo furniture"}
+      - {name: "a Pastel Kitchen", zh: "粉彩厨房", detail: "the pastel tiles gleam softly", en: "on a pastel-tiled kitchen counter with tiny props"}
+      - {name: "a Picnic Blanket", zh: "野餐垫", detail: "a gentle breeze moves the checkered cloth", en: "on a red checkered picnic blanket under soft sunlight"}
+      - {name: "a Candy Street", zh: "糖果街道", detail: "candy lamp posts glow in the background", en: "on a tiny candy-themed street with sugar lamp posts"}
+    light:
+      - "bright saturated colors, soft studio light"
+      - "warm cozy practical lights with soft shadows"
+    style:
+      - "stop-motion claymation style, slightly jittery 12fps motion, visible fingerprints"
+      - "handmade plasticine stop-motion look, soft toy-like lighting"
+  unique_on: [subject, setting]
+  prefix: "{subject}, {setting}, {style}"
+  cameras:
+    hook: ["Eye-level static stop-motion shot", "Top-down shot with the dish as a stage"]
+    build: ["Macro close-up on the face and texture", "Slow side dolly past tiny props"]
+    escalate: ["Quick push-in on the character's reaction", "Whip pan following its bouncing movement"]
+    twist: ["Eye-level shot as something unexpected enters the frame", "Low-angle wide as a giant fork shadow appears"]
+    payoff: ["Slow dolly-in on the character's happy face", "Static wide shot, loop-friendly"]
+  beats:
+    hook:
+      - "{subject.ref} {subject.act}; {setting.detail}"
+      - "With a little hop, {subject.ref} starts to {subject.act}"
+    build:
+      - "Close on the face of {subject.ref}, blinking and humming happily as it continues to {subject.act}"
+      - "Tiny props around {subject.ref} wiggle along as it settles into its routine"
+    escalate:
+      - "{subject.ref} gets more and more excited, bouncing and wobbling in rhythm with the music"
+      - "Everything around {subject.ref} starts bubbling and jiggling with joy"
+    twist:
+      - "A giant fork shadow slowly passes overhead; {subject.ref} freezes, then ducks with a squeak"
+      - "Something tiny goes wrong and {subject.ref} slides sideways with wide bead eyes before recovering"
+    payoff:
+      - "{subject.ref} {subject.fin}"
+      - "Safe and sound, {subject.ref} {subject.fin}"
+  sfx:
+    - "playful pops and squeaks, bubbling water, light xylophone, no dialogue"
+    - "boing and squish sounds, gentle sizzle, cute whistle, soft room tone"
+    - "tiny clay taps, light toy piano notes, soft steam hiss"
+
+# ---------------------------------------------------------------------------
+- id: cozy_pets
+  name_zh: 治愈猫狗
+  name_en: Cozy Cats & Dogs
+  keywords: [cat, dog, puppy, kitten, corgi, pet, cozy, 猫, 狗, 治愈, 萌宠, 柯基]
+  hook_formulas:
+    - "“雨天 + 猫”：下雨、窗台、毛毯、暖灯，情绪价值拉满（Pov 式）"
+    - "小动物做“很像人”的小动作（揉面、盖被子、搭枕头堡垒），反差萌"
+    - "极度近景的呼吸/耳朵抖动/肉垫，ASMR 声音（呼噜声）驱动留存"
+    - "固定主角做连载：同一只橘猫 Day 1~Day 30，吸引追更"
+  visual_elements:
+    - 真实毛发细节（逆光毛边）、湿润鼻头与胡须
+    - 暖色室内灯、雨窗、壁炉、毛毯
+    - 小道具（迷你城堡、纸箱、枕头堡垒）提升故事感
+    - 浅景深 + 轻微手持感
+  camera_language:
+    - "close-up eye-level on the pet's face（贴脸平视）"
+    - "slow dolly along the window sill（沿窗台缓推）"
+    - "macro on paws kneading（肉垫特写）"
+    - "locked-off wide, cozy room（固定全景，温馨房间）"
+  prompt_template: >-
+    Close-up at eye level, shallow depth of field, 35mm film look. <PET with exact fur color and
+    markings> <CUTE ACTION> in <COZY PLACE>. Warm lamp light, rain on the window, subtle breathing and ear
+    twitches, individual fur hairs catching the backlight. Audio: soft purring, gentle rain, faint
+    clock ticking, no music. Vertical 9:16, 8 seconds, one continuous shot, no text.
+  consistency_tips:
+    - "宠物外观锁定：品种 + 毛色分布 + 标志性花纹（如“左耳白色斑点”）+ 项圈颜色，每镜头原样复制。"
+    - "用 Flow 的参考图（Ingredients 一类功能，名称以实际界面为准）上传同一只宠物的 AI 参考图，再生成各镜头。"
+    - "动作单一：打哈欠、揉面、伸懒腰；复杂交互（猫狗互动）容易穿模，慎用并多抽卡。"
+  title_templates:
+    en:
+      - "{subject.name} Has a Very Important Job Today"
+      - "Rainy Day With {subject.name}"
+      - "Wait for It... {subject.name} Just Can't Help It"
+      - "The Coziest {subject.name} on the Internet"
+    zh:
+      - "雨天的{subject}，看完心都化了"
+      - "{subject}今天也在认真治愈你"
+      - "{subject}：不要打扰它，它在忙很重要的事"
+      - "给你的 3 分钟治愈：{subject}"
+  desc_templates:
+    en:
+      - "{subject.name} in {setting.name}. Rain, warmth, and a little purring."
+    zh:
+      - "{setting}里的{subject}。下雨、暖灯、一点点呼噜声。"
+  risks:
+    - "不要写“真实拍摄的我家猫”，否则构成误导；应标注 AI 生成。"
+    - "避免危险/虐待向场景（微波炉、高空、恶作剧惊吓动物），易被判定动物虐待内容。"
+    - "避免出现知名卡通猫/狗 IP（Hello Kitty、Snoopy 等）和品牌项圈/粮食品牌。"
+  bgm:
+    - "soft solo piano with rain ambience"
+    - "cozy acoustic guitar, 70 BPM"
+    - "none, only purring and rain for max ASMR"
+  tags_en: ["cat", "dog", "cozy", "cute", "pets", "rainyday", "aipets"]
+  tags_zh: ["猫", "狗", "萌宠", "治愈", "下雨天"]
+  lexicon:
+    subject:
+      - {name: "Orange Tabby", zh: "橘猫", ref: "the orange tabby", en: "a fluffy orange tabby cat with white paws and a white chest, green eyes", act: "kneads a ball of dough on a flour-dusted table with great concentration", fin: "curls up on the soft dough and falls asleep with a quiet purr"}
+      - {name: "Golden Retriever Puppy", zh: "金毛小奶狗", ref: "the puppy", en: "a golden retriever puppy with soft cream-gold fur and floppy ears, a red collar", act: "builds a pillow fort by dragging cushions one by one with its mouth", fin: "flops into the finished fort with a happy sigh"}
+      - {name: "Grey British Shorthair", zh: "英短蓝猫", ref: "the grey cat", en: "a round grey British shorthair cat with copper eyes and plush cheeks", act: "watches raindrops race down the window and taps the glass with a paw", fin: "yawns widely and curls into a ball on the sill"}
+      - {name: "Tuxedo Kitten", zh: "奶牛猫", ref: "the tuxedo kitten", en: "a tiny black-and-white tuxedo kitten with big blue-grey eyes and a white sock on one paw", act: "carefully climbs a tower of books and sits at the top like a king", fin: "blinks slowly at the camera and starts purring"}
+      - {name: "Corgi", zh: "柯基", ref: "the corgi", en: "a happy corgi with orange-and-white fur, big upright ears and a fluffy bottom, tongue slightly out", act: "waddles to the rainy window with a toy in its mouth and sits down to watch the drops", fin: "wiggles its bottom and settles on the warm rug"}
+      - {name: "Husky Pup", zh: "哈士奇幼崽", ref: "the husky pup", en: "a grey-and-white husky puppy with bright blue eyes and one ear flopping over", act: "tilts its head at falling snowflakes and tries to catch them with its nose", fin: "sneezes, shakes off the snow and wags its tail"}
+      - {name: "Cat and Dog Duo", zh: "猫狗搭子", ref: "the pair", en: "a small ginger cat sitting on the back of a big sleepy golden retriever, soft detailed fur", act: "ride together slowly across the living room floor, cat looking regal", fin: "settle down together by the fireplace"}
+    setting:
+      - {name: "a Rainy Window", zh: "雨天窗台", detail: "raindrops trace slow paths down the glass behind", en: "on a cozy windowsill with rain on the glass and warm lamps inside"}
+      - {name: "a Cottage Fireplace", zh: "小屋壁炉旁", detail: "firelight flickers across the soft rug", en: "in a cozy cottage by a crackling fireplace with a knitted blanket"}
+      - {name: "a Sunlit Bakery", zh: "阳光面包店", detail: "dust motes float in the golden sunlight", en: "in a sunlit bakery among racks of fresh bread"}
+      - {name: "a Snowy Balcony", zh: "飘雪阳台", detail: "snowflakes drift down past the fairy lights", en: "on a snowy balcony with string lights and drifting snowflakes"}
+    light:
+      - "warm lamp light with soft golden rim light on the fur"
+      - "gentle window light with cool rain tones and warm interior fill"
+    style:
+      - "photorealistic, 35mm film look, shallow depth of field, individual fur hairs"
+      - "cinematic natural light, macro fur detail, handheld softness"
+  unique_on: [subject, setting]
+  prefix: "{subject}, {setting}, {style}"
+  cameras:
+    hook: ["Close-up at eye level with shallow depth of field", "Slow dolly along the windowsill"]
+    build: ["Macro on paws working", "Gentle handheld follow at pet height"]
+    escalate: ["Slow push-in on the focused face", "Low-angle tracking shot at pet height"]
+    twist: ["Close-up as the pet looks right into the lens", "Quick glance cut to something off-screen"]
+    payoff: ["Slow pull-back into a warm wide shot", "Locked-off cozy wide, loop-friendly"]
+  beats:
+    hook:
+      - "{subject.ref} {subject.act}; {setting.detail}"
+      - "In a quiet moment, {subject.ref} begins to {subject.act}"
+    build:
+      - "Close on the details of {subject.ref} as it keeps going, whiskers and ears twitching gently"
+      - "Soft breathing and a tiny paw movement; {subject.ref} is completely absorbed"
+    escalate:
+      - "{subject.ref} gets more determined, tiny movements becoming bolder and funnier"
+      - "The scene grows a little chaotic in the cutest way as {subject.ref} keeps at it"
+    twist:
+      - "{subject.ref} suddenly freezes and looks straight into the camera as if caught in the act"
+      - "A soft thump from off-screen; {subject.ref} perks its ears, then relaxes"
+    payoff:
+      - "{subject.ref} {subject.fin}"
+      - "The room grows still and warm while {subject.ref} {subject.fin}"
+  sfx:
+    - "soft purring, gentle rain, faint clock ticking, no music"
+    - "light paw taps, rustling blankets, crackling fire, calm room tone"
+    - "gentle breathing, soft whimper-sigh, rain on the window"
+
+# ---------------------------------------------------------------------------
+- id: surreal_scale
+  name_zh: 超现实巨物入城
+  name_en: Surreal Giants in Everyday Life
+  keywords: [giant, surreal, whale, sky, city, floating, 巨型, 超现实, 天空, 城市, 漂浮]
+  hook_formulas:
+    - "“如果XX出现在你家窗外”：把巨型奇幻物体放进日常场景（早高峰、地铁、小区）"
+    - "旁观者手机视角 + 路人剪影：以“偶遇”形式讲故事，加强真实错觉（务必标注 AI）"
+    - "一个动作的“静默壮观”：巨物缓缓游过，没有爆炸没有追逐，只有震撼和温柔"
+    - "命名钩子：Giant ___ over my city（我的城市），号召评论里“把你的城市放进来”"
+  visual_elements:
+    - 巨大且柔和的生物/天体（鲸、水母、月亮、漂浮岛）
+    - 日常参照（街道、地铁、路灯、晾衣绳）
+    - 体积光、雾气、大气透视增强体量感
+    - 路人背影/剪影，不露脸
+  camera_language:
+    - "handheld vertical smartphone shot looking up（手机仰拍）"
+    - "locked-off wide from a rooftop（天台固定全景）"
+    - "slow crane-up following the giant's glide（缓升跟随）"
+    - "street-level tracking shot walking forward（街头前行跟拍）"
+  prompt_template: >-
+    Handheld vertical smartphone footage from a rooftop: <GIANT SURREAL CREATURE/OBJECT, soft and
+    majestic> drifts silently over <EVERYDAY SETTING>, casting a vast shadow over tiny cars and
+    pedestrians seen from behind. Golden hour haze, volumetric light, atmospheric perspective. Audio: muffled
+    city ambience, distant car horns, low whale-like hum, no voices. Vertical 9:16, 8 seconds, one
+    continuous shot, no text.
+  consistency_tips:
+    - "固定“巨物 + 城市场景 + 时间（golden hour / blue hour）”三要素，所有镜头复用同一句前缀。"
+    - "巨物质感写清（皮肤纹理/半透明/发光），避免镜头间出现不同的物种。"
+    - "路人只写“silhouettes seen from behind”，避免脸部崩坏。"
+  title_templates:
+    en:
+      - "{subject.name} Over My City. Is This Real?"
+      - "Rush Hour Stops for {subject.name}"
+      - "POV: {subject.name} Appears Outside Your Window"
+      - "Nobody Spoke When {subject.name} Passed By"
+    zh:
+      - "{subject}飘过城市上空，全城安静了"
+      - "早高峰的天空出现了{subject}"
+      - "窗外出现了{subject}，你会怎么做？"
+      - "当{subject}温柔地经过我们的城市"
+  desc_templates:
+    en:
+      - "{subject.name} drifts over {setting.name}. AI-generated surreal scene, not real footage."
+    zh:
+      - "{subject}缓缓飘过{setting}。AI 生成的超现实场景，非真实影像。"
+  risks:
+    - "写实风 + 地标易被当作真实事件传播：不要使用真实地标/城市名，描述中注明 AI 生成。"
+    - "不要出现真实新闻机构标识或“Breaking News”字幕（违规且被判误导）。"
+    - "AI 披露与批量内容风险同上。"
+  bgm:
+    - "ethereal strings with soft choir pads, slow build"
+    - "minimal piano with airy reverb, hopeful mood"
+    - "warm ambient synth swell with distant whale-like tones"
+  tags_en: ["surreal", "giant", "dreamy", "cityscape", "aiart", "cinematic"]
+  tags_zh: ["超现实", "巨物", "治愈", "城市", "梦境"]
+  lexicon:
+    subject:
+      - {name: "Sky Whale", zh: "天空鲸鱼", ref: "the whale", en: "a colossal grey-blue whale gliding through the clouds, textured skin and barnacles, soft fluid fin movements"}
+      - {name: "Glass Jellyfish", zh: "透明水母", ref: "the jellyfish", en: "a giant translucent jellyfish with a softly glowing bell and long ribbon-like tentacles drifting between buildings"}
+      - {name: "Koi Dragon", zh: "锦鲤巨龙", ref: "the koi", en: "a gigantic orange-and-white koi fish with flowing translucent fins, swimming through the air as if in water"}
+      - {name: "Floating Island", zh: "漂浮岛屿", ref: "the island", en: "a huge floating island with a small waterfall pouring from its edge and a lone green tree on top"}
+      - {name: "Giant Moon", zh: "低垂的巨月", ref: "the moon", en: "an enormous glowing moon hanging so low that its craters are visible and its light bathes the streets"}
+      - {name: "Dandelion Seeds", zh: "巨型蒲公英", ref: "the seeds", en: "gigantic glowing dandelion seeds the size of buses drifting in the wind"}
+      - {name: "Cloud Elephant", zh: "云朵大象", ref: "the elephant", en: "a huge elephant made of soft golden clouds slowly walking across the sky"}
+    setting:
+      - {name: "Rush Hour Street", zh: "早高峰街道", detail: "tiny cars stop and tiny silhouettes look up", en: "over a busy rush-hour street seen from a rooftop"}
+      - {name: "a Subway Platform", zh: "地铁站台", detail: "commuters stand frozen on the platform edge", en: "above an open-air elevated subway platform at dusk"}
+      - {name: "a Quiet Suburb", zh: "安静的小区", detail: "laundry on the lines flutters in its wind", en: "over a quiet suburban neighborhood with clothes drying on lines"}
+      - {name: "a Harbor Bridge", zh: "海港大桥", detail: "ships sound their horns in slow greeting", en: "over a harbor with a long suspension bridge and boats"}
+    light:
+      - "golden hour haze with volumetric shafts of light"
+      - "blue hour glow with warm streetlights coming on"
+    style:
+      - "handheld vertical smartphone footage, photoreal, atmospheric perspective"
+      - "cinematic wide lens, realistic scale and depth, soft film grain"
+  unique_on: [subject, setting]
+  prefix: "{style}: {subject}, {setting}"
+  cameras:
+    hook: ["Handheld vertical smartphone shot tilting up from the street", "Locked-off wide from a rooftop"]
+    build: ["Slow crane-up following the giant's glide", "Street-level tracking shot walking forward"]
+    escalate: ["Low-angle wide as its shadow rolls over the street", "Slow push-in towards the giant's details"]
+    twist: ["Close-up on a tiny silhouette looking up", "Sudden pull-back revealing its full size"]
+    payoff: ["Slow pull-back as it fades into the haze", "Locked-off wide at golden hour, loop-friendly"]
+  beats:
+    hook:
+      - "A vast shadow sweeps across the street; looking up, {subject.ref} drifts silently into view; {setting.detail}"
+      - "The camera tilts up from the ground to find {subject.ref} filling the sky"
+    build:
+      - "{subject.ref} glides slowly above, details of its body visible against the haze"
+      - "Light shifts on the street as {subject.ref} passes overhead"
+    escalate:
+      - "{subject.ref} lowers slightly and its scale becomes impossible to ignore, dwarfing the tallest buildings"
+      - "Wind from its movement stirs trees and banners below"
+    twist:
+      - "{subject.ref} turns and seems to look down at the city with a calm curious gaze"
+      - "A tiny silhouette lifts a hand toward {subject.ref}, which gently dips in response"
+    payoff:
+      - "{subject.ref} drifts away into the golden haze, leaving a calm glow on the quiet street"
+      - "The shadow lifts and normal life resumes, but everyone is still looking at the sky"
+  sfx:
+    - "muffled city ambience, distant car horns, low whale-like hum, no voices"
+    - "soft wind, faint church bells, deep slow ambient swell"
+    - "hushed crowd murmur fading away, soft airy shimmer"
+
+# ---------------------------------------------------------------------------
+- id: gravity_fluid
+  name_zh: 反重力流体/物理反差
+  name_en: Anti-Gravity Fluids & Physics Twists
+  keywords: [fluid, liquid, gravity, mercury, sand, paint, water, 流体, 液体, 反重力, 物理, 水]
+  hook_formulas:
+    - "一个“违反直觉”的物理现象就是标题：水往上流、沙像水、颜料绕着碗转"
+    - "先正常、后反转：前 2 秒像正常物理，第 3 秒突然“重力反向”（强烈的“咦？”）"
+    - "超高饱和 + 对比色液体，视觉抓手明确，缩略图好看"
+    - "完美循环：流体回到起点，视频可无缝重播"
+  visual_elements:
+    - 液态金属/高饱和颜料/发光液体/沙流/水流的光滑曲面
+    - 干净的背景（白、黑、渐变），突出液体
+    - 慢动作 + 高速摄影质感（phantom camera look）
+    - 容器/平台作为参照，让“反物理”更明显
+  camera_language:
+    - "high-speed slow-motion macro（高速慢动作微距）"
+    - "locked-off side view of the container（容器侧面固定机位）"
+    - "slow orbit around the floating mass（环绕悬浮液团）"
+    - "top-down pour shot（俯拍倾倒）"
+  prompt_template: >-
+    High-speed slow-motion macro, locked-off side view. <FLUID with vivid color/material> is poured from a
+    glass pitcher, but instead of falling it <ANTI-GRAVITY BEHAVIOR>. Clean seamless background, glossy
+    specular highlights, crisp caustics. Audio: smooth liquid glug, soft glassy clinks, deep low hum as
+    gravity reverses, no music. Vertical 9:16, 8 seconds, one continuous shot, no text.
+  consistency_tips:
+    - "流体颜色 + 容器形状 + 背景色写进前缀并固定（如“neon magenta paint, tall glass cylinder, white cyclorama”）。"
+    - "每镜头只让一个物理规则被打破，别同时有水往上流 + 沙变水，容易糊成一团。"
+    - "想要无缝循环：最后一个镜头的描述回到第一镜头的初始状态。"
+  title_templates:
+    en:
+      - "Physics Called. It Wants Its Rules Back ({subject.name})"
+      - "This {subject.name} Defies Gravity"
+      - "Wait for the Flip: {subject.name}"
+      - "Oddly Satisfying: {subject.name} in Slow Motion"
+    zh:
+      - "物理老师看了沉默：{subject}"
+      - "{subject}违反了重力，但我很喜欢"
+      - "慢动作下的{subject}，太上头了"
+      - "反重力挑战：{subject}"
+  desc_templates:
+    en:
+      - "{subject.name}, filmed in slow motion. Physics, but wrong in the best way."
+    zh:
+      - "慢动作下的{subject}。物理学不对，但很好看。"
+  risks:
+    - "容易与“真实实验”混淆，建议在描述中写 AI 生成；不要宣称科学结论。"
+    - "同质化高，建议每条加入独立配色与独特容器；批量发布时错开发布时间。"
+    - "平台 AI 披露同上；无 IP/人脸，版权风险低。"
+  bgm:
+    - "futuristic minimal synth with soft arps, 95 BPM"
+    - "deep ambient drone with glassy hits"
+    - "none, rely on liquid SFX"
+  tags_en: ["satisfying", "physics", "slowmotion", "liquid", "antigravity", "asmr"]
+  tags_zh: ["解压", "物理", "慢动作", "液体", "反重力"]
+  lexicon:
+    subject:
+      - {name: "Chrome Liquid", zh: "液态镜面金属", ref: "the chrome liquid", en: "mirror-chrome liquid metal that moves like mercury", behave: "climbs up the glass wall in glossy ribbons and gathers in a floating sphere"}
+      - {name: "Magenta Paint", zh: "荧光洋红颜料", ref: "the paint", en: "thick neon magenta paint with a glossy surface", behave: "rises from the bowl as a slow spiral column against gravity"}
+      - {name: "Blue Water", zh: "蓝色水流", ref: "the water", en: "crystal-clear water tinted deep sapphire blue", behave: "flows upward out of the glass in a continuous twisting stream"}
+      - {name: "Golden Sand", zh: "金色流沙", ref: "the sand", en: "fine golden sand that flows exactly like water", behave: "pours into a bowl and ripples like liquid before standing up in a curved wave"}
+      - {name: "Glowing Slime", zh: "发光史莱姆", ref: "the slime", en: "translucent lime-green slime with inner glow", behave: "stretches into a long arch toward the ceiling then softly reels itself back"}
+      - {name: "Orange Honey", zh: "琥珀蜂蜜", ref: "the honey", en: "thick amber honey with golden highlights", behave: "forms a perfect upside-down waterfall rising to a floating blob"}
+      - {name: "Rainbow Ink", zh: "彩虹墨水", ref: "the ink", en: "swirling rainbow ink drops in clear water", behave: "reverses and gathers itself back into a single perfect droplet"}
+      - {name: "Silver Foam", zh: "银色泡沫", ref: "the foam", en: "dense, shiny silver foam like whipped metal", behave: "builds a floating sculpture of tiny spheres that orbit each other"}
+    setting:
+      - {name: "White Cyclorama", zh: "纯白背景", detail: "a pure white seamless backdrop makes every highlight pop", en: "in front of a seamless pure white studio backdrop"}
+      - {name: "Black Glass Table", zh: "黑色玻璃桌", detail: "reflections double every move on the black glass", en: "on a black glass table with soft reflections"}
+      - {name: "Gradient Studio", zh: "渐变色摄影棚", detail: "a soft violet-to-teal gradient glows behind", en: "against a smooth violet-to-teal gradient backdrop"}
+      - {name: "Open Air Rooftop", zh: "天台", detail: "the sunset sky sprawls behind", en: "on an open rooftop with a soft sunset sky behind"}
+    light:
+      - "crisp studio softbox lighting with strong specular highlights"
+      - "hard rim light with colored gel accents"
+    style:
+      - "high-speed slow-motion macro, phantom camera look, photoreal 4K"
+      - "ultra-clean commercial product look, razor-sharp detail"
+  unique_on: [subject, setting]
+  prefix: "{subject}, {setting}, tall glass container, {style}"
+  cameras:
+    hook: ["Locked-off side view of the glass container", "Top-down shot as the liquid is poured"]
+    build: ["Slow orbit around the liquid column", "High-speed macro on the surface tension"]
+    escalate: ["Slow push-in on the floating shape", "Rapid whip-up following the liquid as it rises"]
+    twist: ["Sudden pull-back revealing how impossible the shape is", "Slow-motion macro on the moment of reversal"]
+    payoff: ["Static locked-off view that returns to the starting state", "Slow pull-back as the shape settles"]
+  beats:
+    hook:
+      - "{subject.ref} is poured, looking perfectly ordinary for one beat; {setting.detail}"
+      - "A tiny droplet falls in slow motion and lands in {subject.ref}, creating perfect ripples"
+    build:
+      - "Then physics starts to bend as {subject.ref} slowly begins to behave strangely"
+      - "{subject.ref} trembles and its surface tension ripples in a hypnotic pattern"
+    escalate:
+      - "The effect intensifies and {subject.ref} {subject.behave}"
+      - "{subject.ref} keeps defying gravity, forming ever more elegant curves"
+    twist:
+      - "At the peak, {subject.ref} {subject.behave}"
+      - "Gravity suddenly flips and {subject.ref} moves in the opposite direction in one smooth motion"
+    payoff:
+      - "{subject.ref} gently returns to its starting shape, completing a perfect loop"
+      - "Everything settles into a calm glossy surface, identical to the opening frame"
+  sfx:
+    - "smooth liquid glug, soft glassy clinks, deep low hum as gravity reverses, no music"
+    - "viscous stretching sounds, tiny bubble pops, shimmery whoosh"
+    - "crisp water ripples, slow-motion sub-bass drop, airy tinkling"

@@ -1,0 +1,5 @@
+# 轨道 A 纯净视觉配置：不烧录画面文字（方便同一成片国内外 6 平台通发），保留 Veo 原生音效
+hook:
+  enabled: false
+dedupe:
+  enabled: false

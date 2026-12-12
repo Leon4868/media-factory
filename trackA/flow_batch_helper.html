@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Flow 批量辅助 · trackA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  纯前端、无后端。用法：
+   1) 由 `python -m trackA gen` 生成的 *_helper.html 已内嵌 prompt 包，双击即用；
+   2) 本文件（模板）也可单独打开：点“加载 prompt 包”选择 .json / .md，或粘贴文本；
+   3) 进度保存在浏览器 localStorage（按批次名区分），可导出/导入。
+-->
+<style>
+  :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --fg:#e8eaf0; --mut:#8b93a7; --acc:#4f8cff; --ok:#2fbf71; --warn:#f0b429; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:15px; margin:0 8px 0 0; }
+  .bar { flex:1; min-width:160px; height:10px; background:#2a2f3a; border-radius:6px; overflow:hidden; }
+  .bar > i { display:block; height:100%; width:0; background:var(--ok); transition:width .2s; }
+  button, .btn { background:#252a35; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px 12px; cursor:pointer; font-size:13px; }
+  button:hover, .btn:hover { border-color:var(--acc); }
+  button.primary { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  button.ok { background:var(--ok); border-color:var(--ok); color:#06210f; font-weight:600; }
+  main { display:grid; grid-template-columns: 280px 1fr; min-height:calc(100vh - 56px); }
+  aside { border-right:1px solid var(--line); overflow:auto; max-height:calc(100vh - 56px); position:sticky; top:56px; }
+  aside .idea { padding:8px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
+  aside .idea:hover { background:#1d212a; }
+  aside .idea.cur { background:#1f2a40; }
+  aside .idea small { color:var(--mut); display:block; }
+  aside .idea.done b::after { content:" ✓"; color:var(--ok); }
+  section { padding:16px 22px; max-width:900px; }
+  .meta { color:var(--mut); font-size:13px; }
+  .meta b { color:var(--fg); }
+  .role { display:inline-block; background:#2a3550; color:#9db8ff; border-radius:10px; padding:0 10px; font-size:12px; margin-left:6px; }
+  .prompt { background:#0b0d12; border:1px solid var(--line); border-radius:8px; padding:14px; font:14px/1.6 ui-monospace,Consolas,monospace; white-space:pre-wrap; word-break:break-word; margin:12px 0; user-select:all; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .row label { display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .done-flag { color:var(--ok); font-weight:700; }
+  .kbd { font:11px ui-monospace,monospace; background:#252a35; border:1px solid var(--line); border-radius:4px; padding:0 5px; color:var(--mut); }
+  details { margin:10px 0; } summary { cursor:pointer; color:var(--mut); }
+  textarea { width:100%; height:120px; background:#0b0d12; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:8px; font:12px ui-monospace,monospace; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#10331f; color:#9af0bf; border:1px solid var(--ok); padding:8px 16px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:9; }
+  #toast.show { opacity:1; }
+  .empty { padding:60px 20px; text-align:center; color:var(--mut); }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } aside { position:static; max-height:200px; border-right:0; border-bottom:1px solid var(--line);} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flow 批量辅助</h1>
+  <span id="batchName" class="meta">未加载</span>
+  <div class="bar" title="已生成进度"><i id="barFill"></i></div>
+  <span id="progText" class="meta">0 / 0</span>
+  <label class="btn">加载 prompt 包<input id="file" type="file" accept=".json,.md,.txt" hidden></label>
+  <button id="btnExport">导出进度</button>
+  <label class="btn">导入进度<input id="fileProg" type="file" accept=".json" hidden></label>
+  <button id="btnReset">重置进度</button>
+</header>
+<main>
+  <aside id="side"></aside>
+  <section id="view"><div class="empty">请点击右上角“加载 prompt 包”，或在下方粘贴 JSON / Markdown。</div>
+    <details open><summary>粘贴 prompt 包文本</summary>
+      <textarea id="paste" placeholder="粘贴 .json 或 .md 的全文，然后点“载入粘贴内容”"></textarea>
+      <div class="row"><button id="btnPaste">载入粘贴内容</button></div>
+    </details>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+// 构建时由 `python -m trackA gen` 替换为内嵌的 pack JSON；模板里保持为 null
+window.__EMBEDDED__ = /*__EMBEDDED_PACK__*/null;
+
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  let pack = null;       // {batch, ideas:[{id,title_en,...,shots:[{n,role,file,prompt}]}]}
+  let flat = [];         // 扁平镜头列表 [{idea, shot, key}]
+  let state = { done: {}, pos: 0 };
+  const LS = (b) => "trackA_flow_progress::" + b;
+
+  // ---------- 解析 Markdown（与 trackA/pack.py 的格式一致）
+  function parseMarkdown(text) {
+    text = text.replace(/\r\n?/g, "\n");  // Windows 换行归一
+    const title = text.match(/^# Veo Prompt Pack: (.+)$/m);
+    const out = { batch: title ? title[1].trim() : "batch", ideas: [] };
+    const head = text.split(/^## idea_/m)[0];
+    for (const m of head.matchAll(/^- (\w+): (.*)$/gm)) { if (["niche", "seed", "mode", "aspect", "created_at"].includes(m[1])) out[m[1]] = m[2].trim(); }
+    const parts = text.split(/^(?=## idea_\d+ · )/m);
+    for (const part of parts) {
+      const m = part.match(/^## (idea_\d+) · (.*)$/m);
+      if (!m || !part.startsWith("## idea_")) continue;
+      const idea = { id: m[1], shots: [] };
+      for (const f of part.matchAll(/^- (\w+): (.*)$/gm)) {
+        const k = f[1], v = f[2].trim();
+        if (k === "tags_en" || k === "tags_zh") idea[k] = v.split(",").map(s => s.trim()).filter(Boolean);
+        else if (k !== "inspiration") idea[k] = v;
+      }
+      const re = /^#### (idea_\d+)_shot_(\d+) · (\S+)\s*\n+```text\n([\s\S]*?)\n```/gm;
+      for (const s of part.matchAll(re)) {
+        const n = parseInt(s[2], 10);
+        idea.shots.push({ n, role: s[3], file: s[1] + "_shot_" + n + ".mp4", prompt: s[4].trim() });
+      }
+      out.ideas.push(idea);
+    }
+    return out;
+  }
+  function parseAny(text) {
+    const t = text.trim();
+    if (t.startsWith("{") || t.startsWith("[")) {
+      const d = JSON.parse(t);
+      return Array.isArray(d) ? { batch: "pasted", ideas: d } : d;
+    }
+    return parseMarkdown(t);
+  }
+
+  // ---------- 状态
+  function load(p) {
+    if (!p || !Array.isArray(p.ideas) || !p.ideas.length) { alert("没有解析到任何 idea，请检查文件格式"); return; }
+    pack = p;
+    flat = [];
+    for (const idea of pack.ideas) for (const s of idea.shots) flat.push({ idea, shot: s, key: idea.id + "_shot_" + s.n });
+    try { state = JSON.parse(localStorage.getItem(LS(pack.batch)) || "null") || { done: {}, pos: 0 }; }
+    catch (e) { state = { done: {}, pos: 0 }; }
+    if (state.pos >= flat.length) state.pos = 0;
+    $("batchName").innerHTML = "批次 <b>" + esc(pack.batch) + "</b> · " + pack.ideas.length + " 个 idea";
+    render();
+  }
+  function save() { try { localStorage.setItem(LS(pack.batch), JSON.stringify(state)); } catch (e) {} }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+  function doneCount() { return flat.filter(f => state.done[f.key]).length; }
+
+  // ---------- 复制（带兜底：file:// 或非安全上下文时 clipboard API 可能不可用）
+  async function copy(text, label) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    toast(ok ? "已复制 " + (label || "") : "复制失败：请手动选中文本（点击 prompt 框可全选）");
+    return ok;
+  }
+  let tt;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1400); }
+
+  // ---------- 渲染
+  function render() {
+    const total = flat.length, d = doneCount();
+    $("progText").textContent = d + " / " + total;
+    $("barFill").style.width = (total ? d * 100 / total : 0) + "%";
+
+    const cur = flat[state.pos];
+    $("side").innerHTML = pack.ideas.map(idea => {
+      const n = idea.shots.length, k = idea.shots.filter(s => state.done[idea.id + "_shot_" + s.n]).length;
+      return '<div class="idea' + (idea.id === cur.idea.id ? " cur" : "") + (k === n ? " done" : "") + '" data-id="' + idea.id + '">' +
+        "<b>" + esc(idea.id) + "</b> " + esc(idea.title_zh || idea.title_en) + "<small>" + k + "/" + n + " · " + esc(idea.title_en) + "</small></div>";
+    }).join("");
+    document.querySelectorAll("#side .idea").forEach(el => el.onclick = () => {
+      const i = flat.findIndex(f => f.idea.id === el.dataset.id && !state.done[f.key]);
+      go(i >= 0 ? i : flat.findIndex(f => f.idea.id === el.dataset.id));
+    });
+
+    const isDone = !!state.done[cur.key];
+    const idea = cur.idea, s = cur.shot;
+    $("view").innerHTML =
+      '<div class="meta">第 <b>' + (state.pos + 1) + "</b> / " + total + " 条 · <b>" + esc(idea.id) + "</b> 镜头 " + s.n + "/" + idea.shots.length +
+      '<span class="role">' + esc(s.role) + "</span> " + (isDone ? '<span class="done-flag">✓ 已生成</span>' : "") + "</div>" +
+      '<h2 style="margin:6px 0">' + esc(idea.title_en) + '<br><small style="color:var(--mut);font-weight:400">' + esc(idea.title_zh) + "</small></h2>" +
+      '<div class="prompt" id="promptBox">' + esc(s.prompt) + "</div>" +
+      '<div class="row">' +
+        '<button class="primary" id="bCopy">复制 Prompt <span class="kbd">C</span></button>' +
+        '<button class="ok" id="bCopyNext">复制 + 标记已生成 + 下一条 <span class="kbd">Enter</span></button>' +
+        '<label><input type="checkbox" id="bDone"' + (isDone ? " checked" : "") + '> 已生成 <span class="kbd">X</span></label>' +
+      "</div>" +
+      '<div class="row">' +
+        '<button id="bPrev">← 上一条</button><button id="bNext">下一条 →</button>' +
+        '<button id="bNextTodo">跳到下一条未完成 <span class="kbd">N</span></button>' +
+        '<button id="bFile">复制下载命名 <code>' + esc(s.file) + "</code></button>" +
+      "</div>" +
+      '<details><summary>标题 / 标签 / BGM（发布时用）</summary><div class="meta" style="margin-top:8px">' +
+        "EN: <b>" + esc(idea.title_en) + "</b><br>中文: <b>" + esc(idea.title_zh) + "</b><br>" +
+        "tags EN: " + esc((idea.tags_en || []).join(", ")) + "<br>tags 中文: " + esc((idea.tags_zh || []).join(", ")) + "<br>BGM: " + esc(idea.bgm) +
+        '<div class="row"><button id="bTitles">复制标题+标签</button></div></div></details>' +
+      '<div class="meta">提示：在 Flow 里先把比例设为 9:16、时长/模型按你的订阅可用项选择；下载后把文件改名为上面的命名，再运行 <code>python -m trackA ingest</code>。</div>';
+
+    $("bCopy").onclick = () => copy(s.prompt, s.file);
+    $("bCopyNext").onclick = copyNext;
+    $("bDone").onchange = (e) => { state.done[cur.key] = e.target.checked; save(); render(); };
+    $("bPrev").onclick = () => go(state.pos - 1);
+    $("bNext").onclick = () => go(state.pos + 1);
+    $("bNextTodo").onclick = nextTodo;
+    $("bFile").onclick = () => copy(s.file, "文件名");
+    $("bTitles").onclick = () => copy(idea.title_en + "\n" + idea.title_zh + "\n\n" + (idea.tags_en || []).map(t => "#" + t).join(" ") + "\n" + (idea.tags_zh || []).map(t => "#" + t).join(" "), "标题+标签");
+  }
+  function go(i) { if (!flat.length) return; state.pos = Math.max(0, Math.min(flat.length - 1, i)); save(); render(); }
+  function nextTodo() {
+    for (let k = 1; k <= flat.length; k++) { const i = (state.pos + k) % flat.length; if (!state.done[flat[i].key]) return go(i); }
+    toast("全部已生成 🎉");
+  }
+  async function copyNext() {
+    const cur = flat[state.pos];
+    if (await copy(cur.shot.prompt, cur.shot.file)) { state.done[cur.key] = true; save(); nextTodo(); }
+  }
+
+  // ---------- 事件
+  document.addEventListener("keydown", (e) => {
+    if (!pack || /^(TEXTAREA|INPUT)$/.test(e.target.tagName) && e.target.type !== "checkbox") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "c") { copy(flat[state.pos].shot.prompt, flat[state.pos].shot.file); }
+    else if (k === "enter") { e.preventDefault(); copyNext(); }
+    else if (k === "x") { const c = flat[state.pos]; state.done[c.key] = !state.done[c.key]; save(); render(); }
+    else if (k === "arrowright") go(state.pos + 1);
+    else if (k === "arrowleft") go(state.pos - 1);
+    else if (k === "n") nextTodo();
+  });
+  function readFile(file, cb) { const r = new FileReader(); r.onload = () => cb(String(r.result)); r.readAsText(file, "utf-8"); }
+  $("file").onchange = (e) => { const f = e.target.files[0]; if (f) readFile(f, t => { try { load(parseAny(t)); } catch (err) { alert("解析失败：" + err.message); } }); };
+  $("fileProg").onchange = (e) => {
+    const f = e.target.files[0]; if (!f || !pack) return;
+    readFile(f, t => { try { const d = JSON.parse(t); if (d.batch && d.batch !== pack.batch && !confirm("进度属于批次 " + d.batch + "，仍要导入？")) return; state = { done: d.done || {}, pos: d.pos || 0 }; save(); render(); toast("进度已导入"); } catch (err) { alert("导入失败：" + err.message); } });
+  };
+  $("btnExport").onclick = () => {
+    if (!pack) return;
+    const blob = new Blob([JSON.stringify({ batch: pack.batch, ...state }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = pack.batch + "_progress.json"; a.click();
+  };
+  $("btnReset").onclick = () => { if (pack && confirm("清空本批次的“已生成”进度？")) { state = { done: {}, pos: 0 }; save(); render(); } };
+  $("btnPaste").onclick = () => { try { load(parseAny($("paste").value)); } catch (err) { alert("解析失败：" + err.message); } };
+
+  if (window.__EMBEDDED__) load(window.__EMBEDDED__);
+})();
+</script>
+</body>
+</html>

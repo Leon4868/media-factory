@@ -1,0 +1,88 @@
+# 复制为 config.yaml 后按需修改（config.yaml 不入库）。未写的键使用 config.py 中的默认值。
+
+workspace_dir: null          # null = <repo>/workspace
+ffmpeg_path: null            # null = 自动查找：环境变量 FFMPEG_PATH -> PATH -> WinGet 目录 -> imageio-ffmpeg
+ffprobe_path: null           # 找不到 ffprobe 时自动降级为解析 `ffmpeg -i` 输出
+seed: null                   # 固定后去重参数可复现；null = 由 job_id 派生（同 job_id 结果也可复现）
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  crf: 20
+  preset: veryfast
+  audio_bitrate: 128k
+
+dedupe:                      # 去重/二创滤镜链
+  enabled: true
+  zoom: [0.94, 0.98]         # 微缩放裁切比例（裁掉边缘 2%~6%）
+  speed: [0.97, 1.05]        # 轻微变速
+  brightness: [-0.03, 0.03]
+  contrast: [0.96, 1.06]
+  saturation: [0.94, 1.08]
+  hue: [-4, 4]               # 度
+  mirror: never              # never | always | random（镜像会翻转画面内文字，慎用）
+  # 去/改原水印区域：坐标为占源画面宽高的比例，mode: blur(模糊) | cover(遮盖) | delogo(插值抹除)
+  watermark_regions: []
+  #  - {x: 0.72, y: 0.03, w: 0.25, h: 0.08, mode: blur}
+
+hook:                        # 顶部 Hook 字幕（轨道 A 默认关闭，保持电影级纯净无字）
+  enabled: true
+  track_a_enabled: false     # false = 轨道 A 纯净无字版；true = 轨道 A 也加顶部字幕
+  style: minimal             # minimal(极简电影感纯白细体+柔影) | bold(传统黄字粗黑边)
+  seconds: 3.0               # 0 = 全程显示；>0 = 只显示前 N 秒后淡出
+  font_size: 56
+  margin_top: 240
+  max_chars_zh: 12           # 每行最多字数（中文）
+  max_chars_en: 24           # 每行最多字符数（英文）
+
+subtitle:                    # 底部动态字幕
+  enabled: true
+  font_size: 52
+  margin_bottom: 300         # 避开平台底部 UI
+  max_chars_zh: 14
+  max_chars_en: 32
+
+fonts:                       # Windows 默认微软雅黑（中英文均可显示）
+  name: "Microsoft YaHei"
+  dir: "C:/Windows/Fonts"    # 传给 libass 的 fontsdir；非 Windows 请改为字体目录
+
+assets:
+  bgm_dir: null              # null = render/assets/bgm/；目录下任意音频文件随机选一个，没有则跳过
+
+mix:
+  orig_volume: 1.0           # 无配音时原声音量
+  orig_volume_with_tts: 0.35 # 有配音时原声底音量（并叠加 sidechain ducking）
+  bgm_volume: 0.18
+  tts_volume: 1.0
+
+whisper:                     # 可选：faster-whisper 转写原音频
+  enabled: false
+  model: small               # small / base / 本地模型目录
+  device: cpu
+  compute_type: int8
+  language: null             # null = 自动识别
+  weak_speech_ratio: 0.2     # 语音时长占比低于该值视为"弱口播"，不生成口播字幕
+
+tts:                         # 可选：edge-tts 配音（需联网，失败自动降级为无配音）
+  enabled: false
+  voices:
+    en: en-US-AriaNeural
+    zh: zh-CN-XiaoxiaoNeural
+  rate: "+0%"
+  timeout_sec: 60
+
+copywriter:                  # 文案生成：auto = 有 key 用 Gemini，否则规则模板
+  provider: auto             # auto | rule | gemini
+  gemini:
+    api_key: null            # 或设置环境变量 GEMINI_API_KEY；key 不要入库
+    model: gemini-2.0-flash
+    timeout_sec: 30
+
+download:                    # yt-dlp
+  proxy: null
+  cookies_file: null
+  max_height: 1080
+
+publish:
+  default_account: default   # targets[].account 的默认账号别名

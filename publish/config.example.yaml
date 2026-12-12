@@ -1,0 +1,85 @@
+# publish 模块配置示例。复制为 config.yaml 后按需修改（config.yaml 不入库）。
+# 所有键都有内置默认值，config.yaml 只需写要覆盖的部分。
+
+# workspace 根目录；留空则使用 <media-factory>/workspace
+workspace: null
+
+# meta.json 里「不带时区」的 publish_at、以及 plan --start 的解释时区
+timezone: Asia/Shanghai
+
+# ---------------- 调度（plan）----------------
+schedule:
+  groups:
+    # hours 按「优先级」排列：--per-day 小于个数时取前 N 个，大于个数时自动在 09:00–23:00 补足
+    # 国内平台黄金时段（晚间 / 午休 / 晚饭后），按各组自己的时区解释
+    domestic:
+      timezone: Asia/Shanghai
+      hours: ["21:00", "12:00", "18:30"]
+    # 海外（YouTube / X）：以美东时间为目标受众的黄金时段
+    overseas:
+      timezone: America/New_York
+      hours: ["20:00", "12:00", "17:00"]
+  # 随机抖动 ±N 分钟（防风控）；命令行 --jitter-min 可覆盖
+  jitter_min: 30
+  # 同一账号（platform+account）两次发布的最小间隔（分钟）
+  min_gap_min: 120
+  # 个别平台单独的最小间隔（分钟），例如 {youtube: 360}
+  min_gap_min_by_platform: {}
+
+# ---------------- 各平台限制（校验 / 调度用，保守默认值，请按平台现行规则调整）----------------
+# min_lead_min：定时发布必须晚于「现在」多少分钟；max_lead_days：最远能排多少天
+# title_max：标题最大字数，超出时截断并告警（0=不截断）
+platforms:
+  youtube:     {min_lead_min: 20,  max_lead_days: 365, title_max: 100}
+  x:           {min_lead_min: 5,   max_lead_days: 365, title_max: 0}
+  douyin:      {min_lead_min: 130, max_lead_days: 14,  title_max: 30}
+  xiaohongshu: {min_lead_min: 70,  max_lead_days: 14,  title_max: 20}
+  kuaishou:    {min_lead_min: 70,  max_lead_days: 14,  title_max: 0}
+  tencent:     {min_lead_min: 130, max_lead_days: 30,  title_max: 0}
+  bilibili:    {min_lead_min: 250, max_lead_days: 15,  title_max: 80}
+
+# ---------------- YouTube ----------------
+youtube:
+  category_id: "24"          # 24=Entertainment；22=People & Blogs
+  # 未设置 publish_at（立即发布）时使用的 privacyStatus。默认 private 以免误公开；
+  # 确认流程无误后可改为 public。
+  immediate_privacy: private
+  set_thumbnail: true        # 有 cover_path 时尝试设置缩略图（需频道已验证，失败仅告警）
+  chunk_mb: 8                # 断点续传分块大小
+  max_retries: 5
+  # 可选：显式指定 OAuth 客户端文件；默认查找
+  #   publish/cookies/youtube/client_secret_<alias>.json -> client_secret.json
+  client_secret: null
+  # 缺省视为「频道默认语言」；lang=en 时写入 defaultLanguage/defaultAudioLanguage
+  shorts_suffix: "#Shorts"
+
+# ---------------- 国内平台（social-auto-upload 封装）----------------
+domestic:
+  # 运行上游 CLI 的 Python 解释器；留空则优先 publish/.venv_sau，其次当前解释器
+  sau_python: null
+  headless: true             # 发布时是否无头；登录时默认有头（login_headed）
+  login_headed: true
+  timeout_sec: 3600          # 单个上传子进程超时
+  # 传给上游 conf.py 的覆盖项，例如 LOCAL_CHROME_PATH / YT_PROXY / BROWSER_LAUNCH_ARGS
+  conf_overrides: {}
+  # 抖音 / 视频号 AI 声明选项文本（须与平台页面文案完全一致）
+  douyin_declaration: "内容由AI生成"
+  tencent_label: "含AI生成内容"
+  # 小红书「添加内容类型声明」里的 AI 选项文案（尚未在真机验证，见 README）
+  xiaohongshu_ai_label: "笔记含AI合成内容"
+  bilibili:
+    backend: sau             # sau | biliup
+    tid: 21                  # 分区 ID（示例值，请按 B 站分区表确认）
+    biliup_path: null        # backend=biliup 时的 biliup 可执行文件；留空自动查找
+    copyright: 1             # 1=自制 2=转载（2 时会传 --source=meta.source_url）
+    extra_fields: null       # 例如 '{"key": 1}'，原样传给 biliup --extra-fields（字段名需自行抓包确认）
+
+# ---------------- AI 声明策略 ----------------
+ai_declaration:
+  # 平台/上游工具不支持自动声明时：warn=告警并在日志标记 manual_required；fail=拒绝发布
+  unsupported_policy: warn
+
+# ---------------- 归档 ----------------
+archive:
+  # 目标里存在 skipped（如 X 占位适配器 not_implemented）时是否仍归档 job
+  allow_skipped: true

@@ -1,0 +1,6 @@
+pyyaml>=6.0
+# 开发/测试
+pytest>=8.0
+# ---- 可选（默认都不需要）----
+# google-genai>=1.0        # 仅当你在 config.yaml 填 GEMINI_API_KEY（免费层）时才需要
+# playwright>=1.40         # 仅当你启用 flow_playwright_assist.py（默认关闭，有 ToS 风险）

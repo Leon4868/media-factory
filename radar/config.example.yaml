@@ -1,0 +1,300 @@
+# 爆款雷达配置示例。复制为 config.yaml 后按需修改（config.yaml 已被 .gitignore 忽略）。
+# 所有键都有内置默认值，删掉任意段落都能运行。
+
+run:
+  limit: 50                 # 每次最多输出多少条（manual 来源不受限）
+  per_author_limit: 3       # 单一作者每次最多保留条数（0 = 不限，避免单账号刷屏）
+  sources: [reddit, youtube, bilibili, manual]
+  skip_seen: true           # 跳过 seen.json 里已推荐过的条目（manual 不受影响）
+
+# 全局硬过滤（评分之外的“能不能进候选”）
+filters:
+  min_duration_sec: 0       # 时长未知(0)的条目始终放行
+  max_duration_sec: 180
+  max_age_days: 60
+
+# 打分：score = 100 * Σ(权重 × 分项[0~1]) / Σ权重
+scoring:
+  weights:
+    ratio: 0.40             # 播放/粉丝比（对数归一化）
+    freshness: 0.20         # 时效
+    duration: 0.20          # 时长
+    engagement: 0.20        # 互动率
+  # 各口径下“满分”所对应的 ratio；ratio 超过上限则该项记满分
+  ratio_caps:
+    followers: 50.0         # 播放/粉丝（YouTube API、B站、手动 yt-dlp）
+    channel_median: 12.0    # 播放/该频道近期视频播放中位数（YouTube RSS/Web，无粉丝数时的替代）
+    reddit_proxy: 0.3       # 估算曝光/子版块订阅数（Reddit 无播放量）
+    default: 10.0
+  views_cap: 5000000        # 没有 ratio 时，用播放量对数归一化的满分点
+  engagement_cap: 0.08      # (点赞+评论)/播放 达到该值记满分
+  source_engagement_caps:   # 按来源校准互动率满分线（YouTube Shorts 无评论且自动播放，点赞率偏低）
+    youtube: 0.035
+    bilibili: 0.08
+  unknown_duration_score: 0.6
+  shorts_duration_score: 0.95  # YouTube Shorts 虽无精确秒数但确定在 60s 内，接近甜点区满分
+  unknown_engagement_score: 0.65  # YouTube 网页降级无点赞字段时的中性互动分（不影响带点赞的条目）
+  unknown_freshness_score: 0.75   # 频道 /shorts 网页无发布时间但为频道最新上传，给中性偏高时效分
+  # 分段线性曲线 [[x, 分], ...]；x 之外取端点值
+  freshness_curve:          # x = 发布后天数。<7 天还没验证，7~30 天满分，之后衰减
+    - [0, 0.6]
+    - [3, 0.85]
+    - [7, 1.0]
+    - [30, 1.0]
+    - [90, 0.3]
+    - [365, 0.1]
+  duration_curve:           # x = 秒。10~50s 满分
+    - [0, 0.0]
+    - [5, 0.3]
+    - [10, 1.0]
+    - [50, 1.0]
+    - [90, 0.5]
+    - [180, 0.15]
+
+http:
+  # Reddit 要求带可识别的 UA，请把 yourname 换成你的用户名
+  user_agent: "windows:media-factory-radar:0.1 (by /u/yourname)"
+  min_interval_sec: 2.0     # 同一主机两次请求的最小间隔（降低 YouTube/B站 限频风险）
+  retries: 3
+  timeout_sec: 20
+  backoff_sec: 2.0
+  # 代理：留空 = 沿用系统代理（Windows 系统代理 / HTTPS_PROXY 环境变量），也可填 http://127.0.0.1:10808
+  proxy: ""
+  # 按主机后缀指定：direct=强制直连；system=系统代理；或显式代理 URL。国内站点建议直连。
+  proxy_rules:
+    bilibili.com: direct
+    hdslb.com: direct
+    biliapi.net: direct
+
+reddit:
+  enabled: true
+  subreddits:
+    - oddlysatisfying
+    - Unexpected
+    - nextfuckinglevel
+    - blackmagicfuckery
+    - AnimalsBeingDerps
+    - aivideo
+  time_filter: week         # hour/day/week/month/year/all
+  per_sub_limit: 50         # 每个板块拉取条数（最大 100）
+  min_ups: 3000             # 点赞阈值
+  skip_nsfw: true
+  max_age_days: 14
+  proxy_views_per_upvote: 25  # Reddit 不给播放量：用 点赞×该系数 估算曝光来算 ratio
+  mark_track_a: true        # 给所有 Reddit 候选打 track_a_inspiration 标签（可作轨道 A 灵感）
+  hosts: [www.reddit.com, old.reddit.com]   # 依次尝试，前者 403/失败则换下一个
+  # 可选：匿名 .json 常被 Reddit 以 403 拒绝（取决于网络/IP）。有免费应用凭据时填写，
+  # 将改走官方 oauth.reddit.com（application-only 只读）。留空则匿名访问。
+  oauth:
+    client_id: ""
+    client_secret: ""
+
+youtube:
+  enabled: true
+  # (a) 免费 RSS：零配额，监控对标频道（channel_id 以 UC 开头）
+  rss:
+    enabled: true
+    # 对标频道种子（2026-12-12 校验）。发现方式：search_web + yt-dlp 搜索；
+    # 校验方式：yt-dlp / 频道页确认 UC 开头 channel_id，并经 RSS/yt-dlp 核验近期活跃与高播放。
+    # 字段：niches=赛道（trackA/niches.yaml 的 id，或 science/satisfying 泛类）；
+    #       ai=true 表示 AI 生成内容；track_a（默认同 ai）=true 时候选会带 track_a_inspiration 标签；
+    #       shorts_only 可按频道覆盖全局设置（部分 AI 动物/3D 频道主力在主频道或无 UUSH 列表，设 false）。
+    channels:
+      # —— AI 视觉奇观 / AI 动物 / AI 食物（轨道 A 灵感）——
+      - {id: "UCtaQTyyQJeCWu3GmrkcXRtQ", name: "SatisVid", niches: [impossible_cut, micro_asmr], ai: true}
+      - {id: "UChnEIrUq3VAGw3hiRvHv8mw", name: "DreamMelts", niches: [impossible_cut, micro_asmr], ai: true}
+      - {id: "UCY4Baxtil_zng5J4YA9AVKQ", name: "Mori Neko Shokudo", niches: [animal_workers, cozy_pets], ai: true}
+      - {id: "UCLIXTKuI7qhnUzH4NGxqZ6w", name: "Cozy Cat Kitchen", niches: [animal_workers, cozy_pets], ai: true, shorts_only: false}
+      - {id: "UCZwBkqvEabpa5lk3Si9CcGg", name: "Boss Cat Kitchen", niches: [animal_workers, food_anthro], ai: true, shorts_only: false}
+      - {id: "UCCopCDwCZO2ApAHNCiuy6ng", name: "Ginger's Daily Meow", niches: [animal_workers, cozy_pets], ai: true, shorts_only: false}
+      - {id: "UCv5R_Lzpu-4PopdHiDaH7-A", name: "Chef Cat ChangAn", niches: [animal_workers, cozy_pets], track_a: true}
+      - {id: "UCnzYofH5B1h0R_f6c_IUgsQ", name: "Dream Dive", niches: [miniature_world, food_anthro], ai: true, shorts_only: false}
+      # —— CG 视觉奇观 / 流体物理 / 极端天气 / 深海巨物（轨道 A 灵感）——
+      - {id: "UCHBkxa1q-xTRae4qxEQxy2A", name: "Infinawe", niches: [surreal_scale, deep_sea_giants], track_a: true}
+      - {id: "UChNbZr9D52Khc0SO8JRPZgA", name: "Following Stars fs", niches: [deep_sea_giants], track_a: true}
+      - {id: "UCIz7rBxFghfCK0sHA9Y1Iuw", name: "OtherWorld_VFX", niches: [deep_sea_giants, surreal_scale], track_a: true, shorts_only: false}
+      - {id: "UC67XV8UEDv8upye3CxhxhQg", name: "InfoGeek", niches: [extreme_weather, surreal_scale], track_a: true}
+      - {id: "UCTj4XriyD11OaRgDr7w-cJg", name: "Kawaken 3DCG", niches: [gravity_fluid], track_a: true}
+      - {id: "UCpQ7OcBa-aGjIXwKF8bpvlQ", name: "Blendy Craft", niches: [gravity_fluid], track_a: true}
+      - {id: "UCCr_0Du4BTmSPb0XupLMFFA", name: "Blender N Chill", niches: [gravity_fluid], track_a: true}
+      - {id: "UCuPNsY-Ro2plEqvZDPS_Sig", name: "Rec Ninja", niches: [gravity_fluid, surreal_scale], track_a: true}
+      - {id: "UCvz84_Q0BbvZThy75mbd-Dg", name: "Zack D. Films", niches: [surreal_scale, science], track_a: true}
+      # —— 微缩 / 手工 / satisfying 解压 ——
+      - {id: "UCE4kghdxL2taqenW7HBlong", name: "FPS", niches: [satisfying, micro_asmr], ai: true}
+      - {id: "UCgX6Yvfm8ovQGei1d41hmIA", name: "Art Craft Blend", niches: [satisfying, micro_asmr]}
+      - {id: "UCXuZRqCSmVZiHIyZfGBtdyg", name: "Colours World Stark", niches: [satisfying]}
+      - {id: "UC2aOVFrN_7cakW2un_MkraQ", name: "Satisfying Slime Videos", niches: [satisfying]}
+      - {id: "UCO7iqpYcqmeRz0my_who9kQ", name: "Maqaroon", niches: [miniature_world, satisfying]}
+      - {id: "UCm9Ut_Qn2F3Ej9uJyIlk-Hg", name: "Meecat Movie - The Dollhouse", niches: [miniature_world], shorts_only: false}
+      - {id: "UCbtgvc9joz_6xBr4OLoy0iA", name: "Miniature Cusina", niches: [miniature_world]}
+      - {id: "UCA2BBDmhAsEIDR0P5x2dYfA", name: "Tiny Kitchen", niches: [miniature_world]}
+      - {id: "UCMlSf7BCzfdRsIGAIpCnrXA", name: "Sand Tagious", niches: [satisfying]}
+      - {id: "UCIGEtjevANE0Nqain3EqNSg", name: "TysyTube Restoration", niches: [satisfying]}
+      - {id: "UCOoFVJgMmJ0iyinY1irgbWg", name: "YT Object", niches: [satisfying, micro_asmr]}
+      # —— 物理 / 科学实验 ——
+      - {id: "UCcMDMoNu66_1Hwi5-MeiQgw", name: "Hydraulic Press Channel", niches: [science, satisfying]}
+      - {id: "UCveB47lgzZJ1WOf4XYVJNBw", name: "Beyond The Press", niches: [science, satisfying]}
+      - {id: "UCBLBaTZqjr8-VEjXBnz7tOA", name: "Macro Room", niches: [science, micro_asmr]}
+      - {id: "UCA19mAJURyYHbJzhfpqhpCA", name: "The Action Lab Shorts", niches: [science, gravity_fluid]}
+      - {id: "UCsXVk37bltHxD1rDPwtNM8Q", name: "Kurzgesagt", niches: [science, surreal_scale]}
+      - {id: "UCHnyfMqiRRG1u-2MsSQLbXA", name: "Veritasium", niches: [science]}
+      - {id: "UCXMVaxrax7RNDPdfRrXXgtQ", name: "Hafu Go", niches: [science]}
+      - {id: "UC0rDDvHM7u_7aWgAojSXl1Q", name: "DaveHax", niches: [science]}
+      - {id: "UCY1kMZp36IQSyNx_9h4mpCg", name: "Mark Rober", niches: [science]}
+      - {id: "UCJYJgj7rzsn0vdR7fkgjuIA", name: "styropyro", niches: [science]}
+      - {id: "UCFhXFikryT4aFcLkLw2LBLA", name: "NileRed", niches: [science]}
+    shorts_only: true       # 用 UUSH 播放列表只看 Shorts
+    max_age_days: 30
+    min_views: 10000
+    min_ratio: 1.0          # 播放 / 该频道近期视频播放中位数，低于则丢弃
+  # (b) 可选：YouTube Data API v3。api_key 留空则不启用
+  api:
+    api_key: ""
+    keywords: ["satisfying", "amazing animal", "unexpected"]
+    days: 7
+    max_results: 25         # 每个关键词（search.list 每次消耗 100 配额单位）
+    max_duration_sec: 60
+    min_views: 50000
+    region_code: ""         # 例如 US，留空不限制
+
+bilibili:
+  enabled: true
+  user_agent: ""            # 留空 = 通用浏览器 UA（B站对非浏览器 UA 会返回 -352）
+  popular: true             # 热门榜 /x/web-interface/popular（每页 50 条）
+  popular_pages: 6
+  precious: true            # 入站必刷 /x/web-interface/popular/precious（历年经典多，按 max_age_days 过滤）
+  # 排行榜 /x/web-interface/ranking/v2?rid=<tid>：名称 -> rid。
+  # 2026-12 实测：未登录时只有 rid=0（全站）是当前数据；分区 rid 返回约 620 天前陈旧数据，故只保留全站。
+  ranking_zones:
+    全站: 0
+  weekly: true              # 每周必看（需 wbi 签名；被 -352 风控时自动跳过并记录）
+  weekly_issues: 3          # 取最近几期（单期 <60s 视频极少，取最近 3 期）
+  min_duration_sec: 10
+  max_duration_sec: 60
+  min_views: 50000
+  min_interactions: 1000    # 点赞+投币+收藏+转发+评论 之和
+  max_age_days: 30
+  # 排除大榜单/搜索中明显不适合“轨道E强视觉弱口播”出海的分区与词（游戏/cos/新闻/口播考试等）
+  exclude_tnames:
+    - 手机游戏
+    - 单机游戏
+    - 网络游戏
+    - 电子竞技
+    - 游戏
+    - 仿妆cos
+    - 宅舞
+    - MMD·3D
+    - GMV
+    - 鬼畜调教
+    - 人力VOCALOID
+    - 社会
+    - 资讯
+    - 环球
+    - 人文历史
+    - 星海
+    - 影视杂谈
+    - 综合
+    - 明星综合
+    - 娱乐粉丝创作
+    - 美妆护肤
+    - 体育综合
+    - 竞技体育
+    - 音乐综合
+    - 翻唱
+    - 舞蹈综合
+    - 国风舞蹈
+    - 出行
+    - 亲子
+    - 动画综合
+  exclude_keywords:
+    - 新闻
+    - 回应
+    - 烧伤
+    - 侵华
+    - 四六级
+    - 暗语
+    - 春晚
+    - 漫展
+    - cos
+    - 原神
+    - 崩铁
+    - 王者荣耀
+    - GTA6
+    - 三角洲行动
+    - 超级女声
+    - YouTube
+    - 中配
+    - 搬运
+    - 约稿
+    - 敦煌
+    - p身
+    - 不阴
+    - 画的画
+    - AI吃干抹净
+    - 少女的盛夏
+  # 关键词赛道搜索（wbi 签名 /x/web-interface/wbi/search/type，按近 30 天最多播放补足垂直强视觉短视频）
+  search_keywords:
+    - 解压
+    - 物理解压
+    - 微缩模型
+    - 科学小实验
+    - 物理实验
+    - 小猫咪
+  search_days: 30
+  search_min_views: 50000
+  search_page_size: 20
+  search_stat_limit: 30
+  fetch_followers: true     # 对筛选后的前 N 条额外查 UP 主粉丝数，用来算 播放/粉丝
+  followers_lookup_limit: 25
+  # 对标 UP 主投稿抓取（公开接口）：先试 /x/space/wbi/arc/search（wbi 签名），
+  # 风控（HTTP 412 / -352）后本次剩余 UP 主降级为 /x/series/recArchivesByKeywords（只有播放量），
+  # 入选条目再用 /x/web-interface/view 补点赞/评论。
+  up:
+    enabled: true
+    space_api: auto         # auto / wbi / series
+    page_size: 30           # 每个 UP 主取最近多少条投稿
+    min_duration_sec: 10
+    max_duration_sec: 60
+    max_age_days: 30
+    min_views: 10000
+    min_ratio: 0.3          # 播放/粉丝 低于此值丢弃（粉丝数未知时不过滤）
+    stat_lookup_limit: 20   # 补查互动数据的条数上限（0 = 不补查）
+    max_consecutive_failures: 4
+    risk_backoff_sec: 8     # 公开投稿列表遇到 412 时等待后重试（0 = 不重试）
+    risk_retries: 2         # 遇 412 最多重试次数
+  # 强视觉弱口播对标 UP 主（均于 2026-12-12 校验 mid 真实存在、近 30 天发过 10~60s 短视频）
+  up_masters:
+    # —— 解压 / 物理解压 ——
+    - {mid: 3546738373691495, name: "汐子鸽", tags: [解压, 物理模拟]}             # ~905 粉，近 30 天 8 条过万，最高 258 万
+    - {mid: 438583636, name: "菠萝蜜欧皇", tags: [解压, 物理模拟]}                # ~9.5 万粉，近 30 天 4 条过万，混沌摆/琥珀
+    # —— 微缩 / 手工 / 视觉反转 ——
+    - {mid: 3546815441930611, name: "好奇研究员", tags: [微缩, 创意]}             # ~663 粉，近 30 天 3 条过万，最高 14.7 万
+    - {mid: 453858619, name: "芦庆欢微缩模型定制", tags: [微缩, 手工]}            # ~5.0 万粉，近 30 天 2 条过万
+    - {mid: 3691010091649572, name: "Volki的脑洞", tags: [手工, 视觉反转]}        # ~3.6 万粉，最高 412 万
+    - {mid: 3546378525477862, name: "Joseph的机器", tags: [手工, 反转]}           # ~20.6 万粉，链式机关反转
+    - {mid: 280793434, name: "手工耿", tags: [手工, 反转]}                        # ~808 万粉
+    # —— 物理 / 科学小实验 ——
+    - {mid: 20620027, name: "Kingdada9", tags: [实验, 解压]}                      # ~7.9 万粉，近 30 天 10 条过万，最高 70 万
+    - {mid: 3546982484281378, name: "-大大大大古", tags: [实验, 物理]}            # ~65.3 万粉，近 30 天 6 条过万，最高 40 万
+    - {mid: 3546783061903894, name: "阿教说拳", tags: [实验, 反转]}               # ~18.6 万粉，近 30 天 5 条过万
+    - {mid: 1242280512, name: "雷人的大雷", tags: [实验, 解压]}                   # ~6.4 万粉，近 30 天 4 条过万
+    - {mid: 1841445500, name: "x小小欺负乖乖x", tags: [实验]}                     # ~5.0 万粉，近 30 天 2 条过万
+    - {mid: 514932756, name: "单晶体冰块", tags: [实验]}                          # ~176 粉，暴力制氢 12.7 万
+    # —— 萌宠（强视觉高产短视频） ——
+    - {mid: 241771582, name: "开朗的菠萝头大王", tags: [萌宠]}                    # ~81.4 万粉，近 30 天 13 条过万，最高 97.6 万
+    - {mid: 3546769292004216, name: "萌酱毛茸球", tags: [萌宠]}                   # ~7.2 万粉，近 30 天 8 条过万，最高 45.5 万
+    - {mid: 404061845, name: "小咕噜棉花糖", tags: [萌宠]}                        # ~3.2 万粉，近 30 天 10 条过万
+    - {mid: 2206745, name: "大魔王伏特加", tags: [萌宠]}                          # ~33.2 万粉，近 30 天 5 条过万，最高 301 万
+    - {mid: 1346089431, name: "沈肉肉是个二哈", tags: [萌宠]}                     # ~23.9 万粉，近 30 天 6 条过万
+    - {mid: 487689809, name: "田晴了的小甜狗", tags: [萌宠]}                      # ~1.4 万粉，近 30 天 3 条过万，最高 49 万
+    - {mid: 1193406925, name: "菜汪钻石", tags: [萌宠]}                           # ~9.5 万粉，近 30 天 3 条过万
+    - {mid: 1372358838, name: "下南Gg", tags: [萌宠]}                             # ~2.2 万粉，近 30 天 2 条过万
+
+manual:
+  enabled: true
+  inbox_file: ""            # 留空 = workspace/01_inbox/inbox.txt
+  timeout_sec: 90           # 单个 URL 的 yt-dlp 超时
+  selected_by_default: true
+  # 额外传给 yt-dlp 的参数。YouTube 常提示 "Sign in to confirm you're not a bot"，
+  # 可自行提供登录态，例如 ["--cookies-from-browser", "chrome"] 或 ["--cookies", "cookies.txt"]
+  ytdlp_args: []

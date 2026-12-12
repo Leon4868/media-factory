@@ -1,0 +1,11 @@
+# 发布器本体（Python 3.11）
+PyYAML>=6.0
+tzdata>=2024.1            # Windows 下 zoneinfo 需要时区库
+# YouTube Data API v3
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.1
+google-auth-httplib2>=0.2
+# 测试
+pytest>=8.0
+# 注意：国内平台（social-auto-upload）的依赖不装进本环境，
+# 由 `python -m publish setup-domestic` 装入独立 venv（publish/.venv_sau）。

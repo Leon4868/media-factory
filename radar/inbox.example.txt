@@ -1,0 +1,4 @@
+# 手动选题清单示例：每行一个 URL，# 开头为注释。复制为 workspace/01_inbox/inbox.txt 使用。
+# 支持 yt-dlp 能解析的任意站点（YouTube / Bilibili / TikTok / 抖音 / X ...）。
+https://www.youtube.com/watch?v=dQw4w9WgXcQ
+# https://www.bilibili.com/video/BV1xx411c7mD

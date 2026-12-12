@@ -1,0 +1,10 @@
+# 凭证与运行时数据一律不入库
+config.yaml
+cookies/
+.venv_sau/
+_runtime/
+*.cookie
+token*.json
+client_secret*.json
+__pycache__/
+.pytest_cache/

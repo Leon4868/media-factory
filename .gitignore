@@ -1,0 +1,48 @@
+# 本地敏感配置、凭据与运行时（严禁提交）
+config.yaml
+*.cookie
+cookies/
+publish/cookies/
+token*.json
+client_secret*.json
+secrets*
+.env
+.env.*
+publish/_runtime/
+console/_logs/
+
+# Python 虚拟环境与缓存
+.venv/
+.venv_sau/
+publish/.venv_sau/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 第三方上游依赖与二进制工具（如 social-auto-upload、ffmpeg）
+vendor/
+
+# 流水线大体积中间产物、视频、音频与个人运行日志
+workspace/01_inbox/veo_clips/
+workspace/01_inbox/candidates.json
+workspace/01_inbox/radar.html
+workspace/01_inbox/radar_last_run.json
+workspace/01_inbox/seen.json
+workspace/02_processing/
+workspace/03_ready/
+workspace/04_published/
+workspace/novels/*/clips/
+
+# 防止大体积音视频误提交
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.mp3
+*.wav
+*.m4a
+*.zip
+*.rar
+*.7z
+*.tar.gz

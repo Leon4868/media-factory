@@ -1,0 +1,14 @@
+# trackA 配置示例：复制为 config.yaml 后按需修改（config.yaml 已被 .gitignore 忽略，勿提交）
+
+# 可选：填入后 gen 会用 Gemini（google-genai，走免费层）构思 idea；失败/限速自动降级为本地模板。
+# 不填 = 纯本地模板，0 成本。也可用环境变量 GEMINI_API_KEY。
+# 注意：请在 Google AI Studio 里确认该 key 仍在免费层，避免产生额外计费（AI Ultra 订阅 != API 免费额度）。
+GEMINI_API_KEY: ""
+gemini_model: "gemini-2.5-flash"   # 模型名随 Google 更新，若报错请改为当前可用的免费层模型
+
+# 可选：workspace 路径（默认 media-factory/workspace）
+# workspace_dir: "workspace"
+
+# 可选：Playwright 辅助（默认关闭，存在 Google ToS 风险，详见 README）
+playwright:
+  enabled: false

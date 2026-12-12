@@ -1,0 +1,16 @@
+{
+  "series_id": "midnight_mart",
+  "title_zh": "凌晨三点的24小时便利店守则",
+  "title_en": "Midnight Mart Rules",
+  "premise": "被裁员的后端程序员林默接手一家老街24小时便利店夜班，发现收银台下压着一份被红笔涂改过的《夜班守则》，每到凌晨三点整，玻璃门会自动滑开，走进来的顾客开始按规则逐一测试店员的破绽。",
+  "surface_rules": [
+    "1.凌晨3:00至3:30之间，如果自动门打开却没人进来，请立刻对着收银机说欢迎光临，绝不要抬头看监控屏",
+    "2.冷柜第三排永远只放蓝盖矿泉水，如果出现红盖水瓶，请把它放进收银台下的铁盒并锁死，不要拧开",
+    "3.穿黄色雨衣的顾客只会用硬币结账，无论金额多少，绝对不能找零，也不要看小票上的打印时间",
+    "4.如果店内日光灯连续闪烁三次，立刻躲进员工仓库反锁门，听到外面叫你的名字绝不要应声",
+    "5.本便利店只有一名夜班店员，如果你在冷柜玻璃倒影里看到身后站着穿同款制服的人，立刻拔掉收银机电源"
+  ],
+  "hidden_truth": "这家便利店是一个困住意识的规则状态机，5条守则其实是两套互相冲突的补丁（前任店员与异常实体各自写下的）。主角通过观察收银机小票时间倒流、故意让红盖水与黄雨衣规则同时触发，制造规则死锁卡出系统异常，最终反客为主接管便利店规则。",
+  "visual_anchor": "cinematic 35mm dark atmospheric horror film, first-person POV camera, cold flickering fluorescent light and deep shadows, realistic film grain, 9:16 vertical, 8 seconds, subtle ambient eerie sound design, no close-up human faces",
+  "planned_episodes": 10
+}
